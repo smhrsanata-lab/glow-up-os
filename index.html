@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glow Up OS</title>
+<meta name="claude:search" content="Glow Up OS est une application personnelle de vie quotidienne pour téléphone : journée organisée, trois priorités, agenda mois/semaine/jour, tâches et suivi du travail en indépendante, minuteur Pomodoro, programme de musculation avec suivi des charges, repas protéinés, liste de courses et habitudes. Style wellness élégant crème, beige, rose poudré et chocolat. Un life planner, habit tracker et fitness journal en un.">
+<meta name="theme-color" content="#fcf0f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glow Up">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app"><p class="mut" style="padding:40px 0;text-align:center">Glow Up OS se prépare…</p></main>
+<button class="menu-btn" data-a="nav" data-v="more" aria-label="Plus de rubriques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></button>
+<button class="fab" data-a="fab" aria-label="Ajouter">+</button>
+<nav class="tab" aria-label="Rubriques">
+  <button data-a="nav" data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Aujourd'hui</button>
+  <button data-a="nav" data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-a="nav" data-v="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11"/></svg>Corps</button>
+  <button data-a="nav" data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 12h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 8.5c0-2 2-2 2-4M13.5 8.5c0-2 2-2 2-4"/></svg>Assiette</button>
+  <button data-a="nav" data-v="bilans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Bilans</button>
+</nav>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="push-config.js"></script>
+<script src="push.js"></script>
+<script src="capture.js"></script>
+<script src="views.js"></script>
+</body>
+</html>

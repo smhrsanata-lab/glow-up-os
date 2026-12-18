@@ -1,0 +1,34 @@
+# Glow Up OS
+
+Application personnelle (PWA) : journée, agenda, travail en indépendante, Pomodoro, musculation, nutrition, courses, habitudes, bilans.
+Hébergée sur GitHub Pages, installable sur l'écran d'accueil de l'iPhone, utilisable hors connexion.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | page d'entrée, barre de navigation |
+| `app.css` | design (crème, beige, rose poudré, chocolat) |
+| `data.js` | recettes, programme sportif, habitudes, messages : **modifiable** |
+| `core.js` | stockage, Pomodoro, rappels, export Calendrier |
+| `views.js` | tous les écrans et actions |
+| `push.js` / `push-config.js` | notifications push (clés publiques seulement) |
+| `sw.js` | hors-ligne + réception des notifications |
+| `.github/workflows/push.yml` + `push/send.mjs` | envoi des notifications toutes les ~10 min |
+
+## Données
+
+Les données sont stockées **sur le téléphone** (stockage de l'app installée). Exporte une sauvegarde de temps en temps : Plus → Réglages → Exporter.
+Sur iPhone, l'app installée a son propre stockage, distinct de Safari : utilise-la toujours depuis son icône.
+
+## Notifications push
+
+1. L'app calcule tes rappels des 8 prochains jours d'après tes données, les **chiffre** et les dépose dans la branche `push-data` avec ton jeton GitHub.
+2. GitHub Actions déchiffre le plan (clé privée dans les secrets) et envoie les notifications dues.
+3. Quand tu coches ou organises ta journée, le plan est renvoyé et les rappels devenus inutiles disparaissent.
+
+Secrets du dépôt : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PLAN_PRIVATE_KEY`.
+
+Jeton à créer (github.com → Settings → Developer settings → Fine-grained tokens) : accès au seul dépôt de l'app, permissions **Contents : Read and write** et **Actions : Read and write**. Il reste uniquement sur ton téléphone.
+
+Limites : GitHub lance l'envoi toutes les ~10 minutes, parfois avec 5 à 20 min de retard. Une notification en retard de plus de 75 min n'est pas envoyée. Si le dépôt ne reçoit aucune activité pendant 60 jours, GitHub suspend la tâche planifiée : utiliser l'app suffit à l'éviter.
