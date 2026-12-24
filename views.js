@@ -348,7 +348,7 @@ function agGoals() {
 }
 
 /* ================= CORPS ================= */
-V.body = () => head('Mon corps', 'Recomposition, force, régularité. Pas la balance.') + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]();
+V.body = () => head('Corps & assiette') + `<div class="seg"><button class="${ui.bm === 'food' ? '' : 'on'}" data-a="sub" data-k="bm" data-v="sport">Sport</button><button class="${ui.bm === 'food' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="food">Assiette</button></div>` + (ui.bm === 'food' ? foodIn() : '<p class="mut sm" style="margin:0 2px 10px">Recomposition, force, régularité. Pas la balance.</p>' + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]());
 const SAFE = `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical : avec ta double scoliose et ton opération de 2021, chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
 function lastFor(name) { for (let i = S.wlog.length - 1; i >= 0; i--) { const e = S.wlog[i].ex.find(x => x.n === name); if (e && e.sets.length) return { date: S.wlog[i].date, sets: e.sets }; } return null; }
 const topReps = r => Math.max(...(String(r).match(/\d+/g) || [0]).map(Number));
@@ -409,7 +409,7 @@ function bProgress() {
 }
 
 /* ================= ASSIETTE ================= */
-V.food = () => head('Mon assiette', 'Construire du muscle, sans régime. Valeurs approximatives.') + tabs('food', [['today', 'Aujourd\'hui'], ['week', 'Menu semaine'], ['rec', 'Recettes'], ['fridge', 'Mon frigo'], ['iron', 'Fer'], ['shop', 'Courses']]) + ({ today: fToday, week: fWeek, rec: fRec, fridge: fFridge, iron: fIron, shop: fShop })[ui.food]();
+const foodIn = () => '<p class="mut sm" style="margin:0 2px 10px">Construire du muscle, sans régime. Valeurs approximatives.</p>' + tabs('food', [['today', 'Aujourd\'hui'], ['week', 'Menu semaine'], ['rec', 'Recettes'], ['fridge', 'Mon frigo'], ['iron', 'Fer'], ['shop', 'Courses']]) + ({ today: fToday, week: fWeek, rec: fRec, fridge: fFridge, iron: fIron, shop: fShop })[ui.food]();
 function fToday() {
   return `${mealsCard(T())}<div class="card"><h3>Mes repères</h3>
   <p class="sm">Cible protéines : <b>${S.profile.protein} g / jour</b> (modifiable). Repère courant en prise de muscle : environ 1,6 à 2,2 g par kg de poids de corps, réparti sur la journée.</p>
@@ -806,8 +806,80 @@ F.import = f => {
   catch (e) { toast('Ce texte n\'est pas une sauvegarde Glow Up OS valide.'); return false; }
 };
 
+
+/* ===================== VOYAGES ===================== */
+const dd = (a, b) => Math.round((P(b) - P(a)) / 864e5);
+const tripOf = id => S.trips.find(t => t.id === id);
+const tSpent = (t, cat) => sum(t.exp.filter(e => !cat || e.cat === cat).map(e => e.eur));
+const tBud = t => sum(GL.TCATS.map(([c]) => +t.budget[c] || 0));
+function tripDays(t) { const n = dd(t.start, t.end) + 1, now = T(); const left = now < t.start ? n : now > t.end ? 0 : dd(now, t.end) + 1; return { n, left, before: now < t.start ? dd(now, t.start) : 0, dayNo: now >= t.start && now <= t.end ? dd(t.start, now) + 1 : 0 }; }
+V.voyage = () => { const t = ui.trip && tripOf(ui.trip); return t ? tripView(t) : tripList(); };
+function tripList() {
+  const L = [...S.trips].sort((a, b) => (a.end < T()) - (b.end < T()) || a.start.localeCompare(b.start));
+  return head('Mes voyages', 'Destination, budget, préparation et dépenses sur place.') + `<button class="btn wide" data-a="tripNew" style="margin-bottom:14px">+ Nouveau voyage</button>`
+    + (L.length ? L.map(t => { const D = tripDays(t), b = tBud(t), s = tSpent(t), past = t.end < T();
+      return `<button class="card" data-a="tripOpen" data-id="${t.id}" style="width:100%;text-align:left;border:0;cursor:pointer;${past ? 'opacity:.6' : ''}"><div class="row"><h3 style="margin:0">${esc(t.dest)}</h3><span class="tag" style="margin-left:auto">${past ? 'Terminé' : D.dayNo ? 'Jour ' + D.dayNo + '/' + D.n : 'J-' + D.before}</span></div>
+      <p class="mut sm" style="margin:4px 0 8px">${fD(t.start, { day: 'numeric', month: 'short' })} → ${fD(t.end, { day: 'numeric', month: 'short', year: 'numeric' })} · ${D.n} jour${D.n > 1 ? 's' : ''}</p>${b ? `<span class="sm">${eur(s)} dépensés sur ${eur(b)}</span>${bar(s, b)}` : '<span class="sm mut">Budget à définir</span>'}</button>`; }).join('')
+      : '<div class="card empty">Aucun voyage pour l\'instant. Où as-tu envie d\'aller ?</div>')
+    + `<details class="card"><summary><b>Conseils pour voyager malin</b></summary>${tipsHtml()}</details>`;
+}
+const tipsHtml = () => GL.TRIP_TIPS.map(([h, L]) => `<h3 style="margin:14px 0 4px">${esc(h)}</h3>${L.map(x => `<p class="cap-l">${esc(x)}</p>`).join('')}`).join('');
+function tripView(t) {
+  const D = tripDays(t), b = tBud(t), s = tSpent(t);
+  ui.vt = ui.vt || 'bud';
+  const hd = `<button class="ib" style="margin-top:12px" data-a="tripBack">‹ Voyages</button><div class="card trip-h" style="margin-top:10px"><div class="row"><h2 style="margin:0">${esc(t.dest)}</h2><button class="ib" data-a="tripEdit" data-id="${t.id}" style="margin-left:auto;color:var(--bg)">${IC.dots}</button></div>
+    <p style="margin:6px 0 0;opacity:.85">${fD(t.start, { day: 'numeric', month: 'long' })} → ${fD(t.end, { day: 'numeric', month: 'long' })} · ${D.n} jours · ${t.people} pers.</p>
+    <p style="margin:6px 0 0"><b>${t.end < T() ? 'Voyage terminé' : D.dayNo ? 'Jour ' + D.dayNo + ' sur ' + D.n : 'Départ dans ' + D.before + ' jour' + (D.before > 1 ? 's' : '')}</b></p></div>`;
+  const tb = tabs('vt', [['bud', 'Budget'], ['place', 'Sur place'], ['prep', 'Préparer'], ['tips', 'Conseils']]);
+  let body = '';
+  if (ui.vt === 'bud') {
+    const sug = Math.round((b - (+t.budget.autre || 0)) * 0.1);
+    body = `<form data-f="tripBud" class="card"><h3>Budget prévu</h3><input type="hidden" name="id" value="${t.id}">${GL.TCATS.map(([c, l]) => `<div class="bud-row"><label for="b_${c}">${l}</label><input id="b_${c}" name="${c}" type="number" inputmode="decimal" min="0" step="1" value="${+t.budget[c] || ''}" placeholder="0 €"></div>`).join('')}
+      <p class="mut sm" style="margin:10px 0">Conseil : garde environ 10 % pour les imprévus${sug > 0 ? ` (≈ ${eur(sug)})` : ''}.</p><button class="btn wide">Enregistrer le budget</button></form>
+      <div class="grid2"><div class="card" style="margin:0"><span class="sm mut">Total</span><h3>${eur(b)}</h3></div><div class="card" style="margin:0"><span class="sm mut">Par jour${t.people > 1 ? ' / pers.' : ''}</span><h3>${eur(b / D.n / (t.people || 1))}</h3></div></div>
+      ${s ? `<div class="card" style="margin-top:12px"><h3>Dépensé par catégorie</h3>${donut(GL.TCATS.map(([c, l], i) => ({ l, v: Math.round(tSpent(t, c)), t: eur(tSpent(t, c)), c: DC[i % DC.length] })), eur(s), 'dépensés')}</div>` : ''}`;
+  } else if (ui.vt === 'place') {
+    const fixed = (+t.budget.transport || 0) + (+t.budget.logement || 0), spentFixed = tSpent(t, 'transport') + tSpent(t, 'logement');
+    const daily = b - fixed, restDaily = daily - (s - spentFixed), perDay = D.left ? restDaily / D.left : 0;
+    body = `<div class="card" style="background:var(--rose)"><span class="sm">Tu peux encore dépenser</span><h2 style="margin:4px 0">${b ? eur(Math.max(0, perDay)) + ' / jour' : '—'}</h2><p class="sm" style="margin:0">${b ? `Hors transport et logement · ${D.left} jour${D.left > 1 ? 's' : ''} restant${D.left > 1 ? 's' : ''} · reste ${eur(restDaily)}` : 'Définis ton budget dans l\'onglet Budget.'}</p>${b ? bar(s, b) + `<p class="sm" style="margin:6px 0 0">${eur(s)} dépensés sur ${eur(b)}</p>` : ''}</div>
+      ${t.cur && t.rate ? `<div class="card"><h3>Convertisseur</h3><div class="row" style="gap:8px;align-items:center"><input type="number" inputmode="decimal" data-c="conv" data-r="${t.rate}" placeholder="Montant en ${esc(t.cur)}" style="flex:1"><b id="convOut" style="min-width:80px;text-align:right">0 €</b></div><p class="mut sm" style="margin:6px 0 0">Taux noté : 1 € = ${t.rate} ${esc(t.cur)}. Vérifie-le de temps en temps, il change.</p></div>` : ''}
+      <form data-f="exp" class="card"><h3>Ajouter une dépense</h3><input type="hidden" name="id" value="${t.id}"><div class="row" style="gap:8px"><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="Montant" style="flex:1"><select name="cur" style="max-width:110px"><option value="EUR">€</option>${t.cur && t.rate ? `<option value="LOC" selected>${esc(t.cur)}</option>` : ''}</select></div>
+      <div class="row" style="gap:8px;margin-top:8px"><select name="cat" style="flex:1">${GL.TCATS.map(([c, l]) => `<option value="${c}" ${c === 'food' ? 'selected' : ''}>${l}</option>`).join('')}</select><input name="d" type="date" value="${T() >= t.start && T() <= t.end ? T() : t.start}" style="flex:1"></div>
+      <input name="note" placeholder="Note (ex : dîner, taxi…)" style="margin-top:8px"><button class="btn wide" style="margin-top:10px">Ajouter</button></form>
+      ${t.exp.length ? `<div class="card"><h3>Mes dépenses</h3>${[...t.exp].sort((a, b) => b.d.localeCompare(a.d)).map(e => `<div class="row"><div class="grow"><b>${eur(e.eur)}</b> <span class="sm mut">${e.cur === 'LOC' ? e.amount + ' ' + esc(t.cur) + ' · ' : ''}${(GL.TCATS.find(c => c[0] === e.cat) || [, ''])[1]}${e.note ? ' · ' + esc(e.note) : ''}</span><div class="sm mut">${fD(e.d, { weekday: 'short', day: 'numeric', month: 'short' })}</div></div><button class="ib" data-a="expDel" data-t="${t.id}" data-id="${e.id}" aria-label="Supprimer">×</button></div>`).join('')}</div>` : ''}`;
+  } else if (ui.vt === 'prep') {
+    const dn = t.check.filter(c => c.done).length;
+    body = `<div class="card"><h3>À préparer <span class="tag">${dn}/${t.check.length}</span></h3>${bar(dn, t.check.length)}${t.check.map((c, i) => `<div class="row"><button class="chk ${c.done ? 'on' : ''}" data-a="tchk" data-t="${t.id}" data-i="${i}" aria-label="Cocher"></button><div class="grow" style="${c.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(c.t)}</div><button class="ib" data-a="tchkDel" data-t="${t.id}" data-i="${i}" aria-label="Retirer">×</button></div>`).join('')}
+      <form data-f="tchk" style="display:flex;gap:8px;margin-top:10px"><input type="hidden" name="id" value="${t.id}"><input name="t" placeholder="Ajouter (valise, réservation…)" required><button class="btn">+</button></form></div>
+      <div class="card"><h3>Notes</h3><form data-f="tnote"><input type="hidden" name="id" value="${t.id}"><textarea name="notes" placeholder="Adresses, idées d'activités, numéros utiles…" style="min-height:90px">${esc(t.notes || '')}</textarea><button class="btn sm" style="margin-top:8px">Enregistrer</button></form></div>`;
+  } else body = `<div class="card">${tipsHtml()}</div>`;
+  return hd + tb + body;
+}
+function tripSheet(t) {
+  t = t || {};
+  sheet(`<h2>${t.id ? 'Modifier le voyage' : 'Nouveau voyage'}</h2><form data-f="trip"><input type="hidden" name="id" value="${t.id || ''}">
+  <label>Destination</label><input name="dest" required value="${esc(t.dest || '')}" placeholder="Ex : Marrakech">
+  <div class="row" style="gap:8px"><div style="flex:1"><label>Départ</label><input type="date" name="start" required value="${t.start || ''}"></div><div style="flex:1"><label>Retour</label><input type="date" name="end" required value="${t.end || ''}"></div></div>
+  <label>Nombre de personnes</label><input type="number" name="people" min="1" value="${t.people || 1}">
+  <div class="row" style="gap:8px"><div style="flex:1"><label>Devise locale (facultatif)</label><input name="cur" value="${esc(t.cur || '')}" placeholder="Ex : MAD, USD"></div><div style="flex:1"><label>1 € = combien ?</label><input type="number" name="rate" step="0.0001" min="0" value="${t.rate || ''}" placeholder="Ex : 10.8"></div></div>
+  <p class="mut sm">L'app ne récupère pas les taux de change en direct : note le taux du jour (sur ton appli bancaire par exemple).</p>
+  <div class="acts">${t.id ? `<button type="button" class="btn ghost" data-a="tripDel" data-id="${t.id}">Supprimer</button>` : ''}<button class="btn">${t.id ? 'Enregistrer' : 'Créer'}</button></div></form>`);
+}
+F.trip = f => {
+  if (f.end < f.start) { toast('La date de retour est avant le départ.'); return false; }
+  let t = f.id && tripOf(f.id);
+  if (!t) { t = { id: uid(), budget: {}, exp: [], check: GL.TRIP_CHECK.map(x => ({ t: x, done: false })), notes: '' }; S.trips.push(t); ui.trip = t.id; ui.vt = 'bud'; }
+  Object.assign(t, { dest: f.dest.trim(), start: f.start, end: f.end, people: Math.max(1, +f.people || 1), cur: f.cur.trim().toUpperCase(), rate: +f.rate || 0 });
+  save('trips'); toast('Voyage enregistré');
+};
+F.tripBud = f => { const t = tripOf(f.id); GL.TCATS.forEach(([c]) => t.budget[c] = +f[c] || 0); save('trips'); toast('Budget enregistré'); };
+F.exp = f => { const t = tripOf(f.id), a = +f.amount; t.exp.push({ id: uid(), d: f.d, cat: f.cat, amount: a, cur: f.cur, eur: f.cur === 'LOC' && t.rate ? a / t.rate : a, note: f.note.trim() }); save('trips'); toast('Dépense notée'); };
+F.tchk = f => { tripOf(f.id).check.push({ t: f.t.trim(), done: false }); save('trips'); };
+F.tnote = f => { tripOf(f.id).notes = f.notes; save('trips'); toast('Notes enregistrées'); };
+C.conv = el => { const o = $('#convOut'); if (o) o.textContent = eur((+el.value || 0) / +el.dataset.r).replace(/\s?€/, ' €'); };
+
 /* ================= ACTIONS ================= */
-const go = (tab, patch = {}) => { Object.assign(ui, patch); ui.tab = tab; R(false); scrollTo(0, 0); };
+const go = (tab, patch = {}) => { if (tab === 'food') { tab = 'body'; patch.bm = 'food'; } else if (tab === 'body' && patch.body) patch.bm = 'sport'; Object.assign(ui, patch); ui.tab = tab; R(false); scrollTo(0, 0); };
 Object.assign(A, {
   nav: d => go(d.v, d.v === 'more' ? { more: 'menu' } : {}),
   sub: d => { ui[d.k] = d.v; R(); },
@@ -845,6 +917,12 @@ Object.assign(A, {
   bridgePaste: async () => { let j = ''; try { j = await navigator.clipboard.readText(); } catch (e) { } if (j && F.import({ json: j }) !== false) { S.meta.bridged = 1; save('meta'); go('today'); } else if (!j) toast('Rien à coller. Retourne dans Safari et appuie sur « Copier mes données ».'); },
   bridgeNo: () => { S.meta.bridged = 1; save('meta'); R(); },
   gkAns: d => { const q = String(d.i).startsWith('hd') ? GL.HDQ[+d.i.slice(2)] : GL.GK[+d.i], g = q.length === 3 ? [q[0], 0, 0, 0, 0, 0, q[1], q[2]] : q; if (!S.gk.introSeen && !String(d.i).startsWith('hd')) { S.gk.introSeen = 1; save('gk'); } sheet(`<h2>${esc(g[0])}</h2><p style="font-weight:600">${esc(g[6])}</p><p class="mut sm" style="font-style:italic">Par exemple : ${esc(g[7])}</p><form data-f="gkAns"><input type="hidden" name="i" value="${d.i}"><textarea name="t" required placeholder="Écris comme ça vient, 2 ou 3 phrases suffisent." style="min-height:120px"></textarea><div class="acts"><button class="btn">Enregistrer</button></div></form>`); },
+  tripNew: () => tripSheet(), tripOpen: d => { ui.trip = d.id; ui.vt = 'bud'; R(false); scrollTo(0, 0); }, tripBack: () => { ui.trip = null; R(false); scrollTo(0, 0); },
+  tripEdit: d => tripSheet(tripOf(d.id)),
+  tripDel: (d, el) => { if (el.dataset.sure) { S.trips = S.trips.filter(t => t.id !== d.id); ui.trip = null; save('trips'); closeSheet(); R(); toast('Voyage supprimé'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
+  expDel: d => { const t = tripOf(d.t); t.exp = t.exp.filter(e => e.id !== d.id); save('trips'); R(); },
+  tchk: d => { const c = tripOf(d.t).check[+d.i]; c.done = !c.done; save('trips'); R(); },
+  tchkDel: d => { tripOf(d.t).check.splice(+d.i, 1); save('trips'); R(); },
   affNext: () => { ui.aff = (ui.aff || 0) + 1; R(); },
   goBilan: d => go('bilans', { bp: d.v, bref: d.d || T() }),
   bNav: d => { const v = +d.v; if (ui.bp === 'week') ui.bref = add(ui.bref, 7 * v); else { const x = P(mk(ui.bref) + '-01'); x.setMonth(x.getMonth() + v); ui.bref = k(x); } R(); },
@@ -1065,6 +1143,7 @@ document.addEventListener('submit', e => {
   if (r !== false) { if (f.closest('#sheet')) closeSheet(); else f.reset(); R(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.c === 'conv') C.conv(e.target);
   if (e.target.id === 'recQ') { const q = e.target.value.toLowerCase().trim(); document.querySelectorAll('.rec[data-n]').forEach(r => { const rc = recipe(r.dataset.id); r.style.display = !q || r.dataset.n.includes(q) || rc?.i.some(x => x[0].toLowerCase().includes(q)) ? '' : 'none'; }); }
   const chip = e.target.closest('label.chip'); if (chip && e.target.type === 'radio') chip.parentElement.querySelectorAll('label.chip').forEach(c => c.classList.toggle('on', c.contains(c.querySelector(':checked'))));
 });
