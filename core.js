@@ -151,6 +151,10 @@ function day(d = T()) {
   return S.days[d] || { plan: '', prios: [], planned: false, light: false, energy: '', meals: {}, water: 0, prot: 0 };
 }
 function setDay(d, patch) { S.days[d] = { ...day(d), ...patch }; save('days'); }
+/* Journée déjà remplie (organisée, priorités ou plan écrit) */
+const dayDone = d => { const x = day(d); return !!(x.planned || (x.prios || []).length || (x.plan || '').trim()); };
+/* « Plus tard » choisi : on ne redemande plus pour cette période */
+const skipped = (kind, key) => !!(S.meta.skip || {})[kind + ':' + key];
 const allRecipes = () => [...GL.RECIPES, ...S.myRecipes];
 const recipe = id => allRecipes().find(r => r.id === id);
 const task = id => S.tasks.find(t => t.id === id);

@@ -51,16 +51,24 @@ V.today = () => {
   return `<section class="hero"><div class="date" data-cap>${fD(d, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
   <h1>${hello}${S.profile.name ? ', ' + esc(S.profile.name) : ''}</h1><p class="quote">${esc(q)}</p>
   <div class="prog">${ring(pc)}<div class="grow"><b>${p.done} / ${p.total}</b> <span class="sm">faits aujourd'hui</span>
-  <div class="chips" style="margin-top:10px"><button class="btn sm" data-a="organize">${x.planned ? 'Ajouter à ma journée' : 'Raconte-moi ta journée'}</button>
+  <div class="chips" style="margin-top:10px"><button class="btn sm" data-a="organize">${dayDone(d) ? 'Ajouter à ma journée' : 'Raconte-moi ta journée'}</button>
   <button class="btn sm ${x.light ? 'noir' : 'ghost'}" data-a="light">${x.light ? 'Allégée ✓' : 'Journée allégée'}</button></div></div></div></section>
+  ${affirmCard(idx)}
   ${nudge()}
   ${recap ? `<button class="card" data-a="goBilan" data-v="${recap[2]}" data-d="${recap[3]}" style="width:100%;border:0;text-align:left;cursor:pointer;background:var(--choco);color:var(--bg)"><h3 style="color:var(--bg);margin-bottom:4px">${recap[0]}</h3><span class="sm">${recap[1]} Touche pour le voir.</span></button>` : ''}
   ${priosCard(d, x)}${tiles(d, x)}${planCard(d)}`;
 };
+/* Affirmation du jour : une par jour, en alternant positive / spirituelle / ton ciel. « Une autre » pour changer. */
+function affirmCard(idx) {
+  const L = GL.AFFIRM, n = L.length, i = (((idx * 5) + (ui.aff || 0)) % n + n) % n, a = L[i];
+  const fam = { pos: 'Positive', spi: 'Spirituelle', ciel: 'Ton ciel' }[a[1]];
+  return `<div class="card affirm"><div class="row" style="align-items:center"><span class="tag">✦ Affirmation · ${fam}</span><button class="btn sm ghost" data-a="affNext" style="margin-left:auto">Une autre</button></div>
+  <p class="aff-t">${esc(a[0])}</p>${a[1] === 'ciel' ? `<p class="mut sm" style="margin:0">${esc(GL.AFFIRM_SRC)}</p>` : ''}</div>`;
+}
 function nudge() {
   const d = T(), x = day(d), n = nowMin(), L = [];
   S.events.filter(e => e.date === d && e.start && hm(e.start) >= n && hm(e.start) - n <= 150).forEach(e => L.push([`${KIND[e.kind || 'rdv']} à ${e.start} : ${e.title}${e.place ? ' — ' + e.place : ''}.`, 'evOpen', 'Voir', 1, e.id]));
-  if (!x.planned) L.push(['Tu n\'as pas encore organisé ta journée. Raconte-la-moi en vrac, je trie.', 'organize', 'C\'est parti']);
+  if (!dayDone(d) && !skipped('day', d)) L.push(['Tu n\'as pas encore organisé ta journée. Raconte-la-moi en vrac, je trie.', 'organize', 'C\'est parti']);
   const pr = (x.prios || []).map(task).filter(t => t && !t.done);
   if (pr.length && n > 11 * 60 && !S.focus.some(f => f.date === d)) L.push([`« ${pr[0].title} » t'attend. 10 minutes, juste pour voir.`, 'focus10', 'Lancer 10 min', 1, pr[0].id]);
   const late = lateTasks();
@@ -760,7 +768,7 @@ Object.assign(A, {
     const f = ui.flow, n = saveParsed(f.items);
     toast(`Rangé : ${n.task} tâche${n.task > 1 ? 's' : ''}, ${n.rdv} RDV, ${n.event} event${n.event > 1 ? 's' : ''}${n.sport ? ', ' + n.sport + ' sport' : ''}.`);
     R();
-    if (f.mode === 'day') { f.step = 'prios'; refreshSheet(); $('#sheet > div').scrollTop = 0; return; }
+    if (f.mode === 'day') { setDay(T(), { planned: true }); f.step = 'prios'; refreshSheet(); $('#sheet > div').scrollTop = 0; return; }
     closeSheet();
     const m = mk(T()), mg = S.months[m];
     if (f.mode === 'month' && !(mg && mg.perso.length + mg.pro.length)) setTimeout(() => monthSheet(m), 300);
@@ -776,6 +784,7 @@ Object.assign(A, {
     closeSheet(); R(); toast(f.light ? 'Journée allégée : on garde l\'essentiel.' : 'Ta journée est prête. Une chose à la fois.');
   },
   tile: d => sheet(() => d.v === 'food' ? mealsCard(T()) : d.v === 'hab' ? habitsCard(T(), day()) : workCard(T(), day())),
+  affNext: () => { ui.aff = (ui.aff || 0) + 1; R(); },
   goBilan: d => go('bilans', { bp: d.v, bref: d.d || T() }),
   bNav: d => { const v = +d.v; if (ui.bp === 'week') ui.bref = add(ui.bref, 7 * v); else { const x = P(mk(ui.bref) + '-01'); x.setMonth(x.getMonth() + v); ui.bref = k(x); } R(); },
   light: () => { const x = day(); setDay(T(), { light: !x.light }); toast(!x.light ? 'Journée allégée : l\'essentiel suffit aujourd\'hui.' : 'Mode normal'); R(); },
@@ -908,7 +917,7 @@ Object.assign(A, {
   askWeek: d => weekSheet(d.v === 'next' ? add(mon(T()), 7) : mon(T())),
   askMonth: () => monthSheet(mk(T())),
   goalChk: d => { const list = d.k === 'w' ? S.weeks[mon(T())].goals : S.months[mk(T())][d.k === 'mp' ? 'perso' : 'pro']; const g = list.find(x => x.id === d.id); g.done = !g.done; save(d.k === 'w' ? 'weeks' : 'months'); if (g.done) toast('Objectif atteint. Savoure.'); R(); },
-  laterPrompt: d => { S.meta.skip[d.v + ':' + (d.v === 'day' ? T() : d.v === 'week' ? mon(T()) : mk(T()))] = 1; save('meta'); closeSheet(); toast('D\'accord. Je te le reproposerai plus tard.'); nextPrompt(); },
+  laterPrompt: d => { S.meta.skip[d.v + ':' + (d.v === 'day' ? T() : d.v === 'week' ? mon(T()) : mk(T()))] = 1; save('meta'); closeSheet(); toast(d.v === 'day' ? 'D\'accord, je ne te le redemande pas aujourd\'hui. Tu le fais quand tu veux.' : d.v === 'week' ? 'D\'accord, je ne te le redemande pas cette semaine. Tu le fais quand tu veux.' : 'D\'accord, je ne te le redemande pas ce mois-ci. Tu le fais quand tu veux.'); },
   review: d => go('bilans', { bp: d.v, bref: T() }),
   stepChk: d => { const g = S.goals.find(x => x.id === d.id); g.steps[+d.i].done = !g.steps[+d.i].done; save('goals'); R(); },
   goalEdit: d => { const g = d.id ? S.goals.find(x => x.id === d.id) : {}; sheet(`<h2>${g.id ? 'Modifier l\'objectif' : 'Nouvel objectif'}</h2><form data-f="goal"><input type="hidden" name="id" value="${g.id || ''}"><label for="gt">Objectif</label><input id="gt" name="title" value="${esc(g.title || '')}" required>
@@ -968,14 +977,19 @@ function R(keep = true) {
   else { const a = $('#app'); a.classList.remove('anim'); void a.offsetWidth; a.classList.add('anim'); setTimeout(() => a.classList.remove('anim'), 450); }
   capAll(); fillImages(); refreshSheet();
 }
-function nextPrompt() { setTimeout(() => { ui.prompted = false; startupPrompts(); }, 700); }
-function startupPrompts() {
+function nextPrompt() { setTimeout(() => { ui.prompted = false; startupPrompts(true); }, 700); }
+/* chain = on enchaîne après une réponse. Sinon : une fenêtre fermée sans réponse = plus de question automatique aujourd'hui */
+function startupPrompts(chain) {
   if (ui.prompted) return; ui.prompted = true;
+  if (!chain && (S.meta.shown || {}).any === T()) return;
   const t = T(), w = mon(t), m = mk(t), sk = S.meta.skip;
   const mg = S.months[m];
-  if (!(mg && mg.perso.length + mg.pro.length) && !sk['month:' + m]) return flowStart('month');
-  if (!(S.weeks[w]?.goals || []).length && !sk['week:' + w]) return weekSheet(w);
-  if (!day(t).planned && !sk['day:' + t]) organizeSheet();
+  /* Chaque question n'est posée qu'une fois par jour, même si on ferme la fenêtre sans répondre */
+  const sh = S.meta.shown || (S.meta.shown = {});
+  const ask = (key, fn) => { if (sh[key] === t) return false; sh[key] = t; sh.any = t; save('meta'); fn(); return true; };
+  if (!(mg && mg.perso.length + mg.pro.length) && !sk['month:' + m] && ask('month:' + m, () => flowStart('month'))) return;
+  if (!(S.weeks[w]?.goals || []).length && !sk['week:' + w] && ask('week:' + w, () => weekSheet(w))) return;
+  if (!dayDone(t) && !sk['day:' + t]) ask('day:' + t, organizeSheet);
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;

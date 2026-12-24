@@ -86,13 +86,13 @@ function buildPlan() {
   const add_ = (key, ts, title, body) => { if (ts > now - 60000 && ts < now + 8 * 864e5) out.push({ id: hash(key), at: ts, title, body }); };
   for (let i = 0; i < 8; i++) {
     const d = add(t0, i), x = day(d), wd = P(d).getDay(), s = sessionFor(d), mg = S.months[mk(d)];
-    if (!x.planned) add_('m' + d, at(d, p.remMorning), 'Organise ta journée', 'Qu\'as-tu prévu aujourd\'hui ? Choisis tes 3 priorités : 5 minutes suffisent.');
+    if (!dayDone(d) && !skipped('day', d)) add_('m' + d, at(d, p.remMorning), 'Organise ta journée', 'Qu\'as-tu prévu aujourd\'hui ? Choisis tes 3 priorités : 5 minutes suffisent.');
     if (!Object.values(x.meals || {}).some(m => m.ate)) add_('l' + d, at(d, p.remLunch), 'Et ton déjeuner ?', 'Un tap pour le noter. Pense à tes protéines.');
     if (s && !doneWorkout(d)) add_('s' + d, at(d, p.remSport), 'Séance : ' + (S.program[s]?.short || ''), x.light ? 'Journée allégée : 20 minutes ou une marche, c\'est déjà une victoire.' : '20 minutes valent mieux que zéro. Ton futur toi te remerciera.');
     if (p.remSuppOn) add_('c' + d, at(d, p.remSupp), 'Compléments du soir', 'Selon tes consignes habituelles.');
     if (wd === 0) add_('w' + d, at(d, p.remSunday), 'Ton bilan de la semaine', 'Viens voir tout ce que tu as accompli.');
-    if (wd === 1 && !(S.weeks[d]?.goals || []).length) add_('g' + d, at(d, '08:00'), 'Nouvelle semaine', 'Quels sont tes objectifs cette semaine ?');
-    if (d.endsWith('-01') && !(mg && mg.perso.length + mg.pro.length)) add_('o' + d, at(d, '09:00'), 'Nouveau mois', 'Quels sont tes objectifs personnels et professionnels ce mois-ci ?');
+    if (wd === 1 && !(S.weeks[d]?.goals || []).length && !skipped('week', d)) add_('g' + d, at(d, '08:00'), 'Nouvelle semaine', 'Quels sont tes objectifs cette semaine ?');
+    if (d.endsWith('-01') && !(mg && mg.perso.length + mg.pro.length) && !skipped('month', mk(d))) add_('o' + d, at(d, '09:00'), 'Nouveau mois', 'Quels sont tes objectifs personnels et professionnels ce mois-ci ?');
     for (const e of S.events) if (e.date === d && e.start) {
       const r = +e.remind || 0, when = r === 0 ? 'maintenant' : r >= 1440 ? 'demain' : r >= 60 ? 'dans ' + r / 60 + ' h' : 'dans ' + r + ' min';
       add_('e' + e.id + d + e.start + r, at(d, e.start, r), ({ event: 'Event', sport: 'Sport' }[e.kind] || 'Rendez-vous') + ' ' + when, `${e.title} à ${e.start}${e.place ? ' — ' + e.place : ''}`);

@@ -1,5 +1,5 @@
 /* Hors-ligne : l'app s'ouvre même sans réseau. Change VERSION à chaque mise à jour. */
-const VERSION = 'glowos-3';
+const VERSION = 'glowos-4';
 const FILES = ['./', './index.html', './app.css', './data.js', './core.js', './views.js', './push.js', './push-config.js', './capture.js', './manifest.webmanifest', './icon-192.png', './icon-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));

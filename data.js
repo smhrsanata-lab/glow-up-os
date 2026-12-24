@@ -179,3 +179,52 @@ GL.SPLIT = {
   facture: [['Vérifier les heures / livrables à facturer', 10], ['Créer la facture', 15], ['Envoyer avec un message court', 10]],
   perso: [['Définir la toute première action', 10], ['Faire cette action', 20], ['Décider de la suivante et la planifier', 10]]
 };
+
+/* Affirmations d'entrée. [texte, famille] — familles : pos (positive), spi (spirituelle), ciel (thème astral).
+   Thème calculé aux éphémérides pour le 30/06/2000 à 14h15 : Soleil, Mercure, Vénus et Mars en Cancer, Lune en Gémeaux, Saturne en Taureau.
+   Ascendant non calculé (il faut la ville de naissance). L'astrologie est ici une source d'inspiration, pas une prédiction. */
+GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Saturne en Taureau';
+GL.AFFIRM = [
+  ['Je suis en sécurité dans mon corps et dans ma vie. Je peux avancer doucement.', 'pos'],
+  ['Je n\'ai pas besoin d\'être parfaite pour être fière de moi aujourd\'hui.', 'pos'],
+  ['Chaque petite action compte. Je construis ma vie un geste à la fois.', 'pos'],
+  ['Je mérite le repos autant que la réussite.', 'pos'],
+  ['Mon corps est fort, il a traversé beaucoup. Je le remercie et je le respecte.', 'pos'],
+  ['Je choisis le progrès, pas la pression.', 'pos'],
+  ['Je peux recommencer à n\'importe quel moment de la journée.', 'pos'],
+  ['Ce que je fais aujourd\'hui suffit.', 'pos'],
+  ['Je suis capable, créative et digne de tout ce que je construis.', 'pos'],
+  ['Je parle de moi avec douceur, comme je parlerais à quelqu\'un que j\'aime.', 'pos'],
+  ['Mon énergie est précieuse. Je la donne à ce qui compte vraiment.', 'pos'],
+  ['J\'ai le droit de prendre de la place.', 'pos'],
+  ['Je suis guidée. Ce qui est pour moi ne passera pas à côté de moi.', 'spi'],
+  ['Je confie ce que je ne contrôle pas, et j\'agis sur ce qui m\'appartient.', 'spi'],
+  ['Je respire, je me pose, je reviens à moi.', 'spi'],
+  ['La gratitude ouvre mon cœur : je remercie pour ce que j\'ai déjà.', 'spi'],
+  ['Je suis ancrée. Mes pieds touchent le sol, mon esprit s\'apaise.', 'spi'],
+  ['Il y a un temps pour chaque chose. Je fais confiance au timing de ma vie.', 'spi'],
+  ['Je prie avec foi et j\'avance avec courage.', 'spi'],
+  ['La paix commence en moi, et je la porte partout où je vais.', 'spi'],
+  ['Je suis exactement là où je dois être pour grandir.', 'spi'],
+  ['Je lâche ce qui me pèse. Je garde ce qui m\'élève.', 'spi'],
+  ['Mon calme est ma force. Rien ne presse mon âme.', 'spi'],
+  ['Je reçois cette journée comme un cadeau.', 'spi'],
+  ['Mon intuition est un guide fiable. J\'écoute ce que je ressens. (Soleil en Cancer)', 'ciel'],
+  ['Ma sensibilité est une force : elle me rend juste, profonde et vraie. (Soleil en Cancer)', 'ciel'],
+  ['Je prends soin de moi comme je prends soin de ceux que j\'aime. (Cancer)', 'ciel'],
+  ['Je crée autour de moi un cocon où je me sens bien et en sécurité. (Cancer)', 'ciel'],
+  ['Je protège ce qui compte, et j\'agis avec mon cœur. (Mars en Cancer)', 'ciel'],
+  ['Mes émotions me renseignent, elles ne me dirigent pas. (Mars en Cancer)', 'ciel'],
+  ['Je donne de l\'amour sans m\'oublier en chemin. (Vénus en Cancer)', 'ciel'],
+  ['Je mérite la tendresse que j\'offre aux autres. (Vénus en Cancer)', 'ciel'],
+  ['Mes mots ont du pouvoir : je les choisis avec douceur, pour moi aussi. (Mercure en Cancer)', 'ciel'],
+  ['Mon esprit déborde d\'idées. Aujourd\'hui, j\'en choisis une et je la fais vivre. (Lune en Gémeaux)', 'ciel'],
+  ['Ma curiosité est un cadeau. J\'apprends, je partage, je m\'émerveille. (Lune en Gémeaux)', 'ciel'],
+  ['Je m\'autorise à changer d\'avis. Rester légère me fait du bien. (Lune en Gémeaux)', 'ciel'],
+  ['Je bâtis lentement et solidement. Ce que je construis dure. (Saturne en Taureau)', 'ciel'],
+  ['La patience est ma superpuissance. Chaque jour ajoute une pierre. (Saturne en Taureau)', 'ciel'],
+  ['Mon corps est mon allié : je l\'écoute, je le nourris, je le renforce. (Saturne en Taureau)', 'ciel'],
+  ['Je suis l\'eau qui s\'adapte et qui creuse la roche avec le temps. (Cancer, signe d\'eau)', 'ciel'],
+  ['Comme la lune, j\'ai mes cycles. Ralentir fait aussi partie de mon chemin. (Cancer, signe de la Lune)', 'ciel'],
+  ['Je suis née près d\'une nouvelle lune : chaque recommencement m\'appartient.', 'ciel']
+];
