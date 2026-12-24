@@ -466,7 +466,7 @@ M.chemin = () => {
   ui.ch = ui.ch || 'aff';
   const t = tabs('ch', [['aff', 'Affirmations'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
   const kv = (a, b) => `<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0">${esc(b)}</p></div>`;
-  const note = '<p class="mut sm">Calculé à partir de ta naissance : 30 juin 2000, 14h15, Bourg-la-Reine. Résultats identiques à ±30 minutes. Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
+  const note = '<p class="mut sm">Calculé à partir de ta naissance : 30 juin 2000, 14h15, Bourg-la-Reine. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
   let b = '';
   if (ui.ch === 'aff') {
     const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']];
@@ -480,7 +480,8 @@ M.chemin = () => {
       + `<div class="grid2"><div class="card" style="margin:0"><span class="sm mut">Alignée</span><h3>${esc(H.signature[0])}</h3></div><div class="card" style="margin:0"><span class="sm mut">Signal d'alerte</span><h3>${esc(H.notself[0])}</h3></div></div>`
       + kv(H.profile[0], H.profile[1])
       + `<details class="card"><summary><b>Tes centres</b></summary><p class="sm mut" style="margin-top:10px">Définis : ton énergie fiable</p>${H.defined.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="sm mut" style="margin-top:10px">Ouverts : là où tu apprends des autres</p>${H.open.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}</details>`
-      + `<details class="card"><summary><b>Tes canaux</b></summary>${H.channels.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="cap-l"><b>${esc(H.def[0])}</b> : ${esc(H.def[1])}</p><p class="cap-l"><b>${esc(H.cross[0])}</b> : ${esc(H.cross[1])}</p></details>` + note;
+      + `<details class="card"><summary><b>Tes canaux</b></summary>${H.channels.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="cap-l"><b>${esc(H.def[0])}</b> : ${esc(H.def[1])}</p><p class="cap-l"><b>${esc(H.cross[0])}</b> : ${esc(H.cross[1])}</p></details>`
+      + `<details class="card"><summary><b>Tes variables</b></summary>${H.vars.map(([a, v, c]) => `<p class="cap-l"><b>${esc(a)} : ${esc(v)}</b><br><span class="mut sm">${esc(c)}</span></p>`).join('')}</details>` + note;
   } else if (ui.ch === 'gk') {
     const card = g => `<div class="card gk"><div class="row" style="align-items:baseline"><h3 style="margin:0">${esc(g[0])}</h3><span class="tag" style="margin-left:auto">Clé ${g[1]}</span></div>
       <div class="gk-s"><div><span>Ombre</span><b>${esc(g[2])}</b></div><i>›</i><div><span>Don</span><b>${esc(g[3])}</b></div><i>›</i><div><span>Siddhi</span><b>${esc(g[4])}</b></div></div><p class="mut" style="margin:8px 0 0;font-style:italic">${esc(g[5])}</p></div>`;

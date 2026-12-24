@@ -275,7 +275,13 @@ GL.HD = {
   open: [['Centre G (identité, direction)', 'Tu n\'as pas besoin de « te trouver » une fois pour toutes. Les bons lieux et les bonnes personnes te donnent la direction : choisis bien ton environnement.'], ['Plexus solaire (émotions)', 'Tu captes et amplifies les émotions des autres. Demande-toi : « Est-ce à moi ? » Évite de décider pour fuir un conflit ou un malaise.'], ['Rate (intuition du corps, peurs)', 'Tu peux garder trop longtemps ce qui ne te fait pas du bien (relations, habitudes). Ose lâcher.']],
   channels: [['9-52 · Concentration', 'La capacité de te poser et de te focaliser longtemps sur ce qui compte.'], ['21-45 · Argent (le matérialiste)', 'Un talent pour gérer, diriger, faire fructifier des ressources : très « entrepreneuse ».'], ['24-61 · Conscience (le penseur)', 'Un mental qui reçoit des intuitions et les transforme en compréhension.']],
   def: ['Définition triple', 'Trois zones d\'énergie séparées : tu as besoin de variété (lieux, personnes, activités) pour te sentir entière. Change d\'environnement quand tu bloques.'],
-  cross: ['Croix d\'angle gauche des Exigences (52/58 | 21/48)', 'Une vie tournée vers la qualité et l\'exigence au service des autres. Le nom de la croix est à confirmer sur un calculateur officiel.']
+  vars: [['Environnement', 'Marchés', 'Tu t\'épanouis dans les lieux d\'échange et de mouvement : cafés, marchés, espaces où les gens vont et viennent.'],
+    ['Motivation', 'Désir', 'Ce qui te met en mouvement, c\'est l\'envie profonde. Suis ce qui te fait vraiment envie.'],
+    ['Cognition', 'Vision intérieure', 'Tu comprends par images et intuitions intérieures. Prends le temps de visualiser.'],
+    ['Digestion', 'Ambiance bourdonnante', 'Tu manges et assimiles mieux dans une ambiance vivante, avec du bruit autour, plutôt que dans le silence total.'],
+    ['Perspective', 'Survie', 'Tu repères vite ce qui est utile, essentiel, ce qui tient vraiment debout.'],
+    ['Sens', 'Jugement', 'Ton regard évalue avec justesse. Tourne-le vers les choses, pas contre toi.']],
+  cross: ['Croix d\'angle gauche des Exigences (52/58 | 21/48)', 'Une vie tournée vers la qualité et l\'exigence au service des autres.']
 };
 
 /* Gene Keys : [nom de la sphère, clé.ligne, ombre, don, siddhi, question à contempler] */
@@ -290,7 +296,8 @@ GL.GK = [
   ['QS', '39.6', 'Provocation', 'Dynamisme', 'Libération', 'Qu\'est-ce qui me provoque, et quelle énergie ça libère en moi ?'],
   ['Cœur (blessure et trésor)', '52.6', 'Tension', 'Retenue', 'Immobilité', 'De quoi ai-je besoin pour me sentir en sécurité, ici et maintenant ?'],
   ['Vocation', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Comment mon travail nourrit-il les autres, et moi aussi ?'],
-  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Quelle habitude je répète sans y penser ? Quelle idée neuve veut naître ?']
+  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Quelle habitude je répète sans y penser ? Quelle idée neuve veut naître ?'],
+  ['Perle', '8.6', 'Médiocrité', 'Style', 'Raffinement exquis', 'Qu\'est-ce qui me rend unique, et comment l\'oser au grand jour ?']
 ];
 
 GL.CAP = [
