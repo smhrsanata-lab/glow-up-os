@@ -53,7 +53,7 @@ V.today = () => {
   <div class="prog">${ring(pc)}<div class="grow"><b>${p.done} / ${p.total}</b> <span class="sm">faits aujourd'hui</span>
   <div class="chips" style="margin-top:10px"><button class="btn sm" data-a="organize">${dayDone(d) ? 'Ajouter à ma journée' : 'Raconte-moi ta journée'}</button>
   <button class="btn sm ${x.light ? 'noir' : 'ghost'}" data-a="light">${x.light ? 'Allégée ✓' : 'Journée allégée'}</button></div></div></div></section>
-  ${affirmCard(idx)}
+  ${bridgeCard()}${affirmCard(idx)}
   ${nudge()}
   ${recap ? `<button class="card" data-a="goBilan" data-v="${recap[2]}" data-d="${recap[3]}" style="width:100%;border:0;text-align:left;cursor:pointer;background:var(--choco);color:var(--bg)"><h3 style="color:var(--bg);margin-bottom:4px">${recap[0]}</h3><span class="sm">${recap[1]} Touche pour le voir.</span></button>` : ''}
   ${priosCard(d, x)}${tiles(d, x)}${planCard(d)}`;
@@ -63,7 +63,15 @@ function affirmCard(idx) {
   const L = GL.AFFIRM, n = L.length, i = (((idx * 5) + (ui.aff || 0)) % n + n) % n, a = L[i];
   const fam = { pos: 'Positive', spi: 'Spirituelle', ciel: 'Ton ciel', hd: 'Ton design' }[a[1]];
   return `<div class="card affirm"><div class="row" style="align-items:center"><span class="tag">✦ Affirmation · ${fam}</span><button class="btn sm ghost" data-a="affNext" style="margin-left:auto">Une autre</button></div>
-  <p class="aff-t">${esc(a[0])}</p><button class="btn sm ghost" data-a="goMore" data-v="chemin" style="padding-left:0;background:none">Mon chemin ›</button></div>`;
+  <p class="aff-t">${esc(a[0])}</p>${ui.tab === 'chemin' ? '' : '<button class="btn sm ghost" data-a="nav" data-v="chemin" style="padding-left:0;background:none">Mon chemin ›</button>'}</div>`;
+}
+/* Safari et l'app installée ont des mémoires séparées sur iPhone : ce pont emporte les données en 2 taps. */
+const hasData = () => S.tasks.length || Object.keys(S.days).length || Object.keys(S.months).length || Object.keys(S.weeks).length || Object.keys(S.journal).length;
+function bridgeCard() {
+  if (S.meta.bridged) return '';
+  if (!PUSH.standalone() && hasData()) return `<div class="card" style="background:var(--soft)"><h3>Installer l'app avec tes données</h3><p class="sm" style="margin:4px 0 10px">1. Appuie sur « Copier mes données ». 2. Partager → « Sur l'écran d'accueil ». 3. Ouvre l'app depuis l'icône et appuie sur « Coller mes données ».</p><button class="btn sm" data-a="bridgeCopy">Copier mes données</button></div>`;
+  if (PUSH.standalone() && !hasData()) return `<div class="card" style="background:var(--soft)"><h3>Récupérer ce que tu as rempli dans Safari</h3><p class="sm" style="margin:4px 0 10px">Si tu as appuyé sur « Copier mes données » dans Safari, appuie ici puis sur « Coller » si l'iPhone te le demande.</p><div class="acts"><button class="btn sm" data-a="bridgePaste">Coller mes données</button><button class="btn sm ghost" data-a="bridgeNo">Non merci</button></div></div>`;
+  return '';
 }
 function nudge() {
   const d = T(), x = day(d), n = nowMin(), L = [];
@@ -452,7 +460,7 @@ function fShop() {
 }
 
 /* ================= PLUS ================= */
-const MORE = [['chemin', 'Mon chemin', 'Affirmations, ciel, Human Design, Gene Keys'], ['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
+const MORE = [['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
 ['ideas', 'Idées & inspirations', 'Tout noter, vite'], ['budget', 'Budget perso', 'Entrées et dépenses'], ['care', 'Self-care', 'Rituels pour toi'], ['vision', 'Tableau de vision', 'Ce que tu construis'],
 ['notif', 'Rappels & notifications', 'Ce qui marche vraiment'], ['settings', 'Réglages & sauvegarde', 'Profil, cibles, export']];
 V.more = () => {
@@ -461,6 +469,7 @@ V.more = () => {
   return `<button class="ib" style="margin-top:12px" data-a="goMore" data-v="menu">‹ Plus</button>` + head(it[1]) + M[ui.more]();
 };
 const M = {};
+V.chemin = () => head('Mon chemin') + M.chemin();
 /* ===== Mon chemin : une page calme, en onglets, pour ne pas surcharger ===== */
 M.chemin = () => {
   ui.ch = ui.ch || 'aff';
@@ -816,6 +825,9 @@ Object.assign(A, {
     closeSheet(); R(); toast(f.light ? 'Journée allégée : on garde l\'essentiel.' : 'Ta journée est prête. Une chose à la fois.');
   },
   tile: d => sheet(() => d.v === 'food' ? mealsCard(T()) : d.v === 'hab' ? habitsCard(T(), day()) : workCard(T(), day())),
+  bridgeCopy: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copié. Maintenant : Partager → « Sur l\'écran d\'accueil ».'); } catch (e) { toast('Copie refusée. Utilise Réglages & sauvegarde → Exporter.'); } },
+  bridgePaste: async () => { let j = ''; try { j = await navigator.clipboard.readText(); } catch (e) { } if (j && F.import({ json: j }) !== false) { S.meta.bridged = 1; save('meta'); go('today'); } else if (!j) toast('Rien à coller. Retourne dans Safari et appuie sur « Copier mes données ».'); },
+  bridgeNo: () => { S.meta.bridged = 1; save('meta'); R(); },
   affNext: () => { ui.aff = (ui.aff || 0) + 1; R(); },
   goBilan: d => go('bilans', { bp: d.v, bref: d.d || T() }),
   bNav: d => { const v = +d.v; if (ui.bp === 'week') ui.bref = add(ui.bref, 7 * v); else { const x = P(mk(ui.bref) + '-01'); x.setMonth(x.getMonth() + v); ui.bref = k(x); } R(); },
