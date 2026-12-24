@@ -284,20 +284,20 @@ GL.HD = {
   cross: ['Croix d\'angle gauche des Exigences (52/58 | 21/48)', 'Une vie tournée vers la qualité et l\'exigence au service des autres.']
 };
 
-/* Gene Keys : [nom de la sphère, clé.ligne, ombre, don, siddhi, question à contempler] */
+/* Gene Keys : [sphère, clé.ligne, ombre, don, siddhi, à quoi sert cette sphère, question simple, exemple] */
 GL.GK = [
-  ['Œuvre de vie', '52.6', 'Tension', 'Retenue', 'Immobilité', 'Où est-ce que je m\'agite au lieu d\'attendre le bon moment ?'],
-  ['Évolution', '58.6', 'Insatisfaction', 'Vitalité', 'Félicité', 'Qu\'est-ce que j\'améliore aujourd\'hui par pur plaisir, et non par manque ?'],
-  ['Rayonnement', '21.2', 'Contrôle', 'Autorité', 'Vaillance', 'Que puis-je lâcher pour retrouver ma vraie autorité ?'],
-  ['Raison d\'être', '48.2', 'Inadéquation', 'Ingéniosité', 'Sagesse', 'Et si j\'avais déjà tout ce qu\'il faut pour commencer ?'],
-  ['Attraction', '13.6', 'Discorde', 'Discernement', 'Empathie', 'Qui j\'attire, et qu\'est-ce que ça me dit de moi ?'],
-  ['QI', '22.6', 'Déshonneur', 'Grâce dans l\'attitude', 'Grâce', 'Comment accueillir ce moment avec douceur ?'],
-  ['QE', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Est-ce que je donne en me respectant ?'],
-  ['QS', '39.6', 'Provocation', 'Dynamisme', 'Libération', 'Qu\'est-ce qui me provoque, et quelle énergie ça libère en moi ?'],
-  ['Cœur (blessure et trésor)', '52.6', 'Tension', 'Retenue', 'Immobilité', 'De quoi ai-je besoin pour me sentir en sécurité, ici et maintenant ?'],
-  ['Vocation', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Comment mon travail nourrit-il les autres, et moi aussi ?'],
-  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Quelle habitude je répète sans y penser ? Quelle idée neuve veut naître ?'],
-  ['Perle', '8.6', 'Médiocrité', 'Style', 'Raffinement exquis', 'Qu\'est-ce qui me rend unique, et comment l\'oser au grand jour ?']
+  ['Œuvre de vie', '52.6', 'Stress', 'Retenue', 'Immobilité', 'Ce que tu es venue apporter au monde : ton travail, ce que tu crées.', 'Quand est-ce que je me presse alors que rien ne presse vraiment ? Qu\'est-ce qui changerait si j\'attendais un peu ?', 'Je réponds aux messages tout de suite, je veux tout finir aujourd\'hui…'],
+  ['Évolution', '58.6', 'Insatisfaction', 'Vitalité', 'Félicité', 'Le défi qui te fait grandir tout au long de ta vie.', 'Qu\'est-ce que j\'aime améliorer, juste parce que ça me rend joyeuse ? Et où est-ce que je me dis « ce n\'est jamais assez » ?', 'Embellir mon appart, peaufiner une vidéo, aider une amie…'],
+  ['Rayonnement', '21.2', 'Contrôle', 'Autorité', 'Vaillance', 'Ce qui te garde en forme et rayonnante.', 'Dans quelle situation je veux tout contrôler en ce moment ? Qu\'est-ce que je pourrais lâcher un peu cette semaine ?', 'Mon planning, ce que pensent les autres, mon corps…'],
+  ['Raison d\'être', '48.2', 'Inadéquation', 'Ingéniosité', 'Sagesse', 'Ce qui donne un sens profond à ta vie, ton ancrage.', 'Où est-ce que je me dis « je ne suis pas prête » ou « pas assez » ? Et si je commençais avec ce que j\'ai déjà ?', 'Lancer un projet, prendre la parole, demander de l\'aide…'],
+  ['Attraction', '13.6', 'Discorde', 'Discernement', 'Empathie', 'Les personnes et les situations que tu attires.', 'Avec qui je me sens bien en ce moment, et avec qui je me sens mal ? Pourquoi, à ton avis ?', 'Une amie qui m\'apaise, un client qui me vide…'],
+  ['QI', '22.6', 'Déshonneur', 'Bienveillance', 'Grâce', 'Ta façon de penser, et les croyances que tu as gardées de l\'enfance.', 'Quand quelque chose ne se passe pas comme prévu, comment je réagis ? Comment je pourrais réagir avec plus de douceur ?', 'Je m\'énerve, je me critique, je me ferme…'],
+  ['QE', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Ton intelligence émotionnelle : comment tu vis tes relations.', 'Est-ce que je donne trop, ou pas assez ? À qui ? Et moi, est-ce que je reçois ?', 'Je dis oui à tout le monde et je m\'épuise…'],
+  ['QS', '39.6', 'Provocation', 'Dynamisme', 'Libération', 'Ton intelligence du cœur : ta façon d\'aimer et de t\'ouvrir.', 'Qu\'est-ce qui m\'agace ou me provoque en ce moment ? Quelle envie ou quelle énergie ça réveille en moi ?', 'Une remarque qui me pique, quelqu\'un qui réussit…'],
+  ['Cœur (blessure et trésor)', '52.6', 'Stress', 'Retenue', 'Immobilité', 'Ta blessure la plus profonde, et le trésor qu\'elle cache.', 'De quoi j\'ai besoin aujourd\'hui pour me sentir en sécurité ?', 'Du calme, un câlin, un plan clair, du temps seule…'],
+  ['Vocation', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Ce qui fait ta réussite dans ton travail.', 'Dans mon travail, comment j\'aide les autres ? Est-ce que je prends soin de moi aussi ?', 'Mes vidéos inspirent, mais je ne dors pas assez…'],
+  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Le groupe ou le milieu où tu t\'épanouis.', 'Quelle habitude je répète sans réfléchir ? Quelle nouvelle idée pourrait la remplacer ?', 'Scroller le soir, grignoter, repousser…'],
+  ['Perle', '8.6', 'Médiocrité', 'Style', 'Raffinement exquis', 'Ta façon unique de créer de l\'abondance.', 'Qu\'est-ce qui est unique chez moi, que je n\'ose pas encore montrer ?', 'Mon style, ma façon de parler, mes idées…']
 ];
 
 GL.CAP = [

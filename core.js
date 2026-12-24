@@ -26,7 +26,7 @@ const dayName = s => fD(s, { weekday: 'long' });
 /* ---------- état ---------- */
 const KEY = 'glowos.v1';
 const MODS = ['profile', 'tasks', 'events', 'projects', 'invoices', 'days', 'weeks', 'months', 'habits', 'hlog', 'program', 'schedule',
-  'wlog', 'live', 'measures', 'focus', 'worklog', 'groceries', 'fridge', 'myRecipes', 'journal', 'goals', 'ideas', 'budget', 'vision', 'selfcare', 'meta'];
+  'wlog', 'live', 'measures', 'focus', 'worklog', 'groceries', 'fridge', 'myRecipes', 'journal', 'goals', 'ideas', 'budget', 'vision', 'selfcare', 'gk', 'meta'];
 
 function defaults() {
   return {
@@ -36,7 +36,7 @@ function defaults() {
     habits: GL.HABITS.map(([id, n]) => ({ id, n, on: true })), hlog: {},
     program: JSON.parse(JSON.stringify(GL.PROGRAM)), schedule: { ...GL.SCHEDULE },
     wlog: [], live: null, measures: [], focus: [], worklog: [], groceries: [], fridge: [], myRecipes: [],
-    journal: {}, goals: [], ideas: [], budget: [], vision: [], selfcare: [...GL.SELFCARE],
+    journal: {}, gk: {}, goals: [], ideas: [], budget: [], vision: [], selfcare: [...GL.SELFCARE],
     meta: { at: {}, skip: {}, created: T(), run: null }
   };
 }

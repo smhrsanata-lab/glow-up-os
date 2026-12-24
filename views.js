@@ -492,11 +492,20 @@ M.chemin = () => {
       + `<details class="card"><summary><b>Tes canaux</b></summary>${H.channels.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="cap-l"><b>${esc(H.def[0])}</b> : ${esc(H.def[1])}</p><p class="cap-l"><b>${esc(H.cross[0])}</b> : ${esc(H.cross[1])}</p></details>`
       + `<details class="card"><summary><b>Tes variables</b></summary>${H.vars.map(([a, v, c]) => `<p class="cap-l"><b>${esc(a)} : ${esc(v)}</b><br><span class="mut sm">${esc(c)}</span></p>`).join('')}</details>` + note;
   } else if (ui.ch === 'gk') {
-    const card = g => `<div class="card gk"><div class="row" style="align-items:baseline"><h3 style="margin:0">${esc(g[0])}</h3><span class="tag" style="margin-left:auto">Clé ${g[1]}</span></div>
-      <div class="gk-s"><div><span>Ombre</span><b>${esc(g[2])}</b></div><i>›</i><div><span>Don</span><b>${esc(g[3])}</b></div><i>›</i><div><span>Siddhi</span><b>${esc(g[4])}</b></div></div><p class="mut" style="margin:8px 0 0;font-style:italic">${esc(g[5])}</p></div>`;
-    b = '<p class="mut">L\'ombre n\'est pas un défaut : c\'est la porte vers ton don. Contemple une clé par semaine.</p><h3 class="sec">Séquence d\'activation</h3>' + GL.GK.slice(0, 4).map(card).join('')
-      + `<details class="card"><summary><b>Séquence de Vénus</b> <span class="mut sm">relations</span></summary>${GL.GK.slice(4, 9).map(card).join('')}</details>`
-      + `<details class="card"><summary><b>Séquence de la Perle</b> <span class="mut sm">prospérité</span></summary>${GL.GK.slice(9).map(card).join('')}</details>` + note;
+    const card = (g, i) => { const an = (S.gk[i] || []).slice(-1)[0];
+      return `<div class="card gk"><div class="row" style="align-items:baseline"><h3 style="margin:0">${esc(g[0])}</h3><span class="tag" style="margin-left:auto">Clé ${g[1]}</span></div>
+      <p class="mut sm" style="margin:4px 0 0">${esc(g[5])}</p>
+      <div class="gk-s"><div><span>Ombre</span><b>${esc(g[2])}</b></div><div><span>Don</span><b>${esc(g[3])}</b></div><div><span>Siddhi</span><b>${esc(g[4])}</b></div></div>
+      <p style="margin:12px 0 2px;font-weight:600">${esc(g[6])}</p><p class="mut sm" style="margin:0;font-style:italic">Par exemple : ${esc(g[7])}</p>
+      ${an ? `<div class="gk-a"><span class="sm mut">Ta réponse du ${fD(an.d, { day: 'numeric', month: 'long' })}</span><p style="margin:4px 0 0">${esc(an.t)}</p></div>` : ''}
+      <button class="btn sm ${an ? 'ghost' : ''}" data-a="gkAns" data-i="${i}" style="margin-top:10px">${an ? 'Répondre à nouveau' : 'Répondre'}</button></div>`; };
+    b = `<details class="card" ${S.gk.introSeen ? '' : 'open'}><summary><b>C'est quoi, les Gene Keys ?</b></summary>
+      <p class="cap-l">Un chemin pour mieux te connaître, créé par Richard Rudd à partir du Human Design et du Yi King. Ce n'est ni un test ni une prédiction : c'est un outil de réflexion.</p>
+      <p class="cap-l">Chaque clé parle d'un même thème à 3 niveaux :<br><b>Ombre</b> : ta réaction automatique quand tu es stressée ou fatiguée.<br><b>Don</b> : ce qui apparaît quand tu remarques l'ombre avec douceur, sans te juger.<br><b>Siddhi</b> : la version la plus lumineuse, comme un idéal.</p>
+      <p class="cap-l"><b>Comment t'en servir :</b> choisis une clé par semaine, lis la question et réponds en 2 ou 3 phrases. Il n'y a pas de bonne réponse. Juste remarquer, c'est déjà le travail.</p></details>`
+      + '<h3 class="sec">Séquence d\'activation <span class="mut sm" style="font-weight:400">ta mission</span></h3>' + GL.GK.slice(0, 4).map((g, i) => card(g, i)).join('')
+      + `<details class="card"><summary><b>Séquence de Vénus</b> <span class="mut sm">relations et cœur</span></summary>${GL.GK.slice(4, 9).map((g, i) => card(g, i + 4)).join('')}</details>`
+      + `<details class="card"><summary><b>Séquence de la Perle</b> <span class="mut sm">travail et abondance</span></summary>${GL.GK.slice(9).map((g, i) => card(g, i + 9)).join('')}</details>` + note;
   } else {
     b = `<div class="card">${GL.SKY.map(([p, s, d]) => `<div class="sky"><div class="row"><b>${esc(p)}</b><span class="tag" style="margin-left:auto">${esc(s)}</span></div><p class="mut sm" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>` + note;
   }
@@ -785,6 +794,7 @@ F.vis = f => {
   const file = $('#visFile')?.files?.[0];
   if (file) shrink(file, 1200).then(b => IDB.put('v' + v.id, b)).then(() => { v.img = 'v' + v.id; save('vision'); R(); }).catch(() => toast('Image non enregistrée sur cet appareil'));
 };
+F.gkAns = f => { (S.gk[f.i] = S.gk[f.i] || []).push({ d: T(), t: f.t.trim() }); save('gk'); toast('Merci. C\'est noté dans ton chemin.'); };
 F.import = f => {
   try { const d = JSON.parse(f.json); if (!d || typeof d !== 'object' || !d.profile) throw 0; const n = Date.now(); for (const m of MODS) if (d[m] !== undefined) { S[m] = d[m]; S.meta.at[m] = n; } S.profile = { ...defaults().profile, ...S.profile }; save(...MODS); toast('Sauvegarde importée'); }
   catch (e) { toast('Ce texte n\'est pas une sauvegarde Glow Up OS valide.'); return false; }
@@ -828,6 +838,7 @@ Object.assign(A, {
   bridgeCopy: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copié. Maintenant : Partager → « Sur l\'écran d\'accueil ».'); } catch (e) { toast('Copie refusée. Utilise Réglages & sauvegarde → Exporter.'); } },
   bridgePaste: async () => { let j = ''; try { j = await navigator.clipboard.readText(); } catch (e) { } if (j && F.import({ json: j }) !== false) { S.meta.bridged = 1; save('meta'); go('today'); } else if (!j) toast('Rien à coller. Retourne dans Safari et appuie sur « Copier mes données ».'); },
   bridgeNo: () => { S.meta.bridged = 1; save('meta'); R(); },
+  gkAns: d => { const g = GL.GK[+d.i]; if (!S.gk.introSeen) { S.gk.introSeen = 1; save('gk'); } sheet(`<h2>${esc(g[0])}</h2><p style="font-weight:600">${esc(g[6])}</p><p class="mut sm" style="font-style:italic">Par exemple : ${esc(g[7])}</p><form data-f="gkAns"><input type="hidden" name="i" value="${d.i}"><textarea name="t" required placeholder="Écris comme ça vient, 2 ou 3 phrases suffisent." style="min-height:120px"></textarea><div class="acts"><button class="btn">Enregistrer</button></div></form>`); },
   affNext: () => { ui.aff = (ui.aff || 0) + 1; R(); },
   goBilan: d => go('bilans', { bp: d.v, bref: d.d || T() }),
   bNav: d => { const v = +d.v; if (ui.bp === 'week') ui.bref = add(ui.bref, 7 * v); else { const x = P(mk(ui.bref) + '-01'); x.setMonth(x.getMonth() + v); ui.bref = k(x); } R(); },

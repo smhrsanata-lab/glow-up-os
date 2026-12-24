@@ -182,3 +182,4 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 .gk .gk-s b{text-align:right}
 .gk .gk-s i{display:none}
 details .gk{background:none;box-shadow:none;border:0;padding:12px 0 4px;margin:0;border-top:1px solid var(--line);border-radius:0}
+.gk-a{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:10px}
