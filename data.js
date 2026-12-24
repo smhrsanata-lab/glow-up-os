@@ -307,3 +307,20 @@ GL.CAP = [
   ['Ta saison (6/2)', ['Avant 30 ans, tout est expérience. Les « erreurs » sont des données pour la femme sage que tu deviens.', 'Bloque-toi des moments seule chaque semaine : c\'est là que ton talent mûrit.', 'Laisse-toi appeler : les bonnes opportunités viennent souvent te chercher.']],
   ['Chaque dimanche', ['Note un moment de vraie satisfaction cette semaine : c\'est ta boussole.', 'Note un moment de frustration : qu\'est-ce qu\'il t\'apprend ?', 'Choisis une seule chose à garder et une seule à lâcher.']]
 ];
+
+/* Questions Human Design : [élément du design, question, exemple] */
+GL.HDQ = [
+  ['Stratégie : répondre', 'Cette semaine, qu\'est-ce que la vie m\'a proposé qui m\'a donné un vrai élan ?', 'Un message, une rencontre, une idée vue en passant…'],
+  ['Autorité sacrale', 'J\'ai une décision à prendre : est-ce que mon ventre dit « oui » ou « non » ? Et qu\'est-ce que ma tête essaie de me faire dire à la place ?', 'Accepter un projet, sortir ce soir, répondre à quelqu\'un…'],
+  ['Satisfaction ou frustration', 'Quand est-ce que je me suis sentie vraiment satisfaite cette semaine ? Et frustrée ? Qu\'est-ce qui faisait la différence ?', 'Satisfaite en tournant, frustrée en faisant de l\'admin…'],
+  ['Stratégie : informer', 'Avant de foncer, est-ce que j\'ai prévenu les personnes concernées ? Qu\'est-ce que ça a changé ?', 'J\'ai changé de plan sans prévenir et ça a créé une tension…'],
+  ['Profil 6/2 : l\'expérimentatrice', 'Quelle « erreur » récente m\'a appris quelque chose d\'important ?', 'Un projet qui n\'a pas marché, une relation qui m\'a déçue…'],
+  ['Profil 6/2 : l\'ermite', 'Est-ce que j\'ai eu du temps seule cette semaine ? Qu\'est-ce qui est venu dans ce calme ?', 'Une idée, un apaisement, une envie…'],
+  ['Centre G ouvert', 'Dans quel lieu, ou avec quelles personnes, je me sens le plus moi-même ?', 'En tournage, dans un café, avec mes amies proches…'],
+  ['Plexus solaire ouvert', 'Une émotion forte récente : était-elle vraiment à moi, ou à quelqu\'un autour de moi ?', 'J\'étais stressée après un appel avec quelqu\'un de stressé…'],
+  ['Rate ouverte', 'Qu\'est-ce que je garde par habitude ou par peur, alors que ça ne me fait plus de bien ?', 'Une relation, un abonnement, une habitude du soir…'],
+  ['Canal 21-45 : l\'argent', 'Qu\'est-ce que j\'ai envie de gérer et de faire grandir ? Et où est-ce que je veux tout contrôler ?', 'Mon business, mon budget, l\'organisation d\'un projet…'],
+  ['Définition triple', 'Quand je bloque, qu\'est-ce qui m\'aide à repartir : changer de lieu, voir quelqu\'un, bouger ?', 'Aller dans un café, appeler une amie, marcher…'],
+  ['Environnement : marchés', 'Où est-ce que je travaille le mieux : chez moi au calme, ou dans un lieu vivant ?', 'Un café, un coworking, une bibliothèque…'],
+  ['Digestion : ambiance bourdonnante', 'Comment je me sens quand je mange au calme, et quand je mange dans un lieu animé ?', 'Seule devant mon téléphone, au resto avec des amies…']
+];
