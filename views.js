@@ -815,8 +815,12 @@ const tBud = t => sum(GL.TCATS.map(([c]) => +t.budget[c] || 0));
 function tripDays(t) { const n = dd(t.start, t.end) + 1, now = T(); const left = now < t.start ? n : now > t.end ? 0 : dd(now, t.end) + 1; return { n, left, before: now < t.start ? dd(now, t.start) : 0, dayNo: now >= t.start && now <= t.end ? dd(t.start, now) + 1 : 0 }; }
 V.voyage = () => { const t = ui.trip && tripOf(ui.trip); return t ? tripView(t) : tripList(); };
 function tripList() {
-  const yrs = [...new Set([String(new Date().getFullYear()), ...S.trips.map(t => t.start.slice(0, 4))])].sort();
-  if (!yrs.includes(ui.vy)) ui.vy = yrs.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : yrs[yrs.length - 1];
+  /* Seules les années qui ont des voyages apparaissent. Sans voyage : l'année à venir (dès décembre, on pense à la suivante). */
+  const now = new Date(), cy = String(now.getFullYear() + (now.getMonth() === 11 ? 1 : 0));
+  const yrs = [...new Set(S.trips.map(t => t.start.slice(0, 4)))].sort();
+  if (!yrs.length) yrs.push(cy);
+  const next = S.trips.filter(t => t.end >= T()).sort((a, b) => a.start.localeCompare(b.start))[0];
+  if (!yrs.includes(ui.vy)) ui.vy = next ? next.start.slice(0, 4) : yrs[yrs.length - 1];
   const L = S.trips.filter(t => t.start.slice(0, 4) === ui.vy).sort((a, b) => a.start.localeCompare(b.start));
   const nb = sum(L.map(t => tripDays(t).n)), bud = sum(L.map(tBud)), sp = sum(L.map(t => tSpent(t)));
   return head('Mes voyages', 'Destination, budget, préparation et dépenses sur place.') + (yrs.length > 1 ? tabs('vy', yrs.map(y => [y, y])) : '')
