@@ -166,3 +166,19 @@ details.info summary{color:var(--choco)}
 
 .affirm{background:var(--card);border:1px solid var(--line)}
 .affirm .aff-t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;line-height:1.3;margin:10px 0 6px;color:var(--choco)}
+
+.aff-l{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;line-height:1.35;margin:12px 0;color:var(--choco)}
+.cap-l{margin:10px 0 0;line-height:1.5}
+.gk .gk-s{display:flex;align-items:center;gap:6px;margin-top:12px}
+.gk .gk-s div{flex:1;background:var(--soft);border-radius:14px;padding:8px 10px;min-width:0}
+.gk .gk-s span{display:block;font-size:11px;opacity:.7}
+.gk .gk-s b{font-size:14px;overflow-wrap:anywhere}
+.gk .gk-s i{font-style:normal;opacity:.5}
+.sky{padding:10px 0;border-bottom:1px solid var(--line)}.sky:last-child{border:0}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
+.gk .gk-s{flex-direction:column;align-items:stretch;gap:6px}
+.gk .gk-s div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gk .gk-s span{font-size:12px}
+.gk .gk-s b{text-align:right}
+.gk .gk-s i{display:none}
+details .gk{background:none;box-shadow:none;border:0;padding:12px 0 4px;margin:0;border-top:1px solid var(--line);border-radius:0}

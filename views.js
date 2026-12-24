@@ -61,9 +61,9 @@ V.today = () => {
 /* Affirmation du jour : une par jour, en alternant positive / spirituelle / ton ciel. « Une autre » pour changer. */
 function affirmCard(idx) {
   const L = GL.AFFIRM, n = L.length, i = (((idx * 5) + (ui.aff || 0)) % n + n) % n, a = L[i];
-  const fam = { pos: 'Positive', spi: 'Spirituelle', ciel: 'Ton ciel' }[a[1]];
+  const fam = { pos: 'Positive', spi: 'Spirituelle', ciel: 'Ton ciel', hd: 'Ton design' }[a[1]];
   return `<div class="card affirm"><div class="row" style="align-items:center"><span class="tag">✦ Affirmation · ${fam}</span><button class="btn sm ghost" data-a="affNext" style="margin-left:auto">Une autre</button></div>
-  <p class="aff-t">${esc(a[0])}</p>${a[1] === 'ciel' ? `<p class="mut sm" style="margin:0">${esc(GL.AFFIRM_SRC)}</p>` : ''}</div>`;
+  <p class="aff-t">${esc(a[0])}</p><button class="btn sm ghost" data-a="goMore" data-v="chemin" style="padding-left:0;background:none">Mon chemin ›</button></div>`;
 }
 function nudge() {
   const d = T(), x = day(d), n = nowMin(), L = [];
@@ -452,7 +452,7 @@ function fShop() {
 }
 
 /* ================= PLUS ================= */
-const MORE = [['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
+const MORE = [['chemin', 'Mon chemin', 'Affirmations, ciel, Human Design, Gene Keys'], ['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
 ['ideas', 'Idées & inspirations', 'Tout noter, vite'], ['budget', 'Budget perso', 'Entrées et dépenses'], ['care', 'Self-care', 'Rituels pour toi'], ['vision', 'Tableau de vision', 'Ce que tu construis'],
 ['notif', 'Rappels & notifications', 'Ce qui marche vraiment'], ['settings', 'Réglages & sauvegarde', 'Profil, cibles, export']];
 V.more = () => {
@@ -461,6 +461,37 @@ V.more = () => {
   return `<button class="ib" style="margin-top:12px" data-a="goMore" data-v="menu">‹ Plus</button>` + head(it[1]) + M[ui.more]();
 };
 const M = {};
+/* ===== Mon chemin : une page calme, en onglets, pour ne pas surcharger ===== */
+M.chemin = () => {
+  ui.ch = ui.ch || 'aff';
+  const t = tabs('ch', [['aff', 'Affirmations'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
+  const kv = (a, b) => `<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0">${esc(b)}</p></div>`;
+  const note = '<p class="mut sm">Calculé à partir de ta naissance : 30 juin 2000, 14h15, Bourg-la-Reine. Résultats identiques à ±30 minutes. Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
+  let b = '';
+  if (ui.ch === 'aff') {
+    const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']];
+    b = affirmCard(Math.floor(P(T()) / 864e5)) + fams.map(([f, l]) => `<details class="card"><summary><b>${l}</b> <span class="mut sm">${GL.AFFIRM.filter(a => a[1] === f).length}</span></summary>${GL.AFFIRM.filter(a => a[1] === f).map(a => `<p class="aff-l">${esc(a[0])}</p>`).join('')}</details>`).join('');
+  } else if (ui.ch === 'cap') {
+    b = `<div class="card" style="background:var(--rose)"><h3>Ta boussole</h3><p style="margin:6px 0 0"><b>Satisfaction</b> = tu es alignée. <b>Frustration ou colère</b> = tu as forcé. Juste un signal, jamais un échec.</p></div>` + GL.CAP.map(([h, L]) => `<div class="card"><h3>${esc(h)}</h3>${L.map(x => `<p class="cap-l">${esc(x)}</p>`).join('')}</div>`).join('');
+  } else if (ui.ch === 'hd') {
+    const H = GL.HD;
+    b = `<div class="card" style="background:var(--choco);color:var(--bg)"><span class="sm" style="opacity:.75">Ton type</span><h2 style="color:var(--bg);margin:4px 0">${esc(H.type[0])}</h2><p style="margin:0">${esc(H.type[1])}</p></div>`
+      + kv('Stratégie : ' + H.strategy[0], H.strategy[1]) + kv(H.authority[0], H.authority[1])
+      + `<div class="grid2"><div class="card" style="margin:0"><span class="sm mut">Alignée</span><h3>${esc(H.signature[0])}</h3></div><div class="card" style="margin:0"><span class="sm mut">Signal d'alerte</span><h3>${esc(H.notself[0])}</h3></div></div>`
+      + kv(H.profile[0], H.profile[1])
+      + `<details class="card"><summary><b>Tes centres</b></summary><p class="sm mut" style="margin-top:10px">Définis : ton énergie fiable</p>${H.defined.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="sm mut" style="margin-top:10px">Ouverts : là où tu apprends des autres</p>${H.open.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}</details>`
+      + `<details class="card"><summary><b>Tes canaux</b></summary>${H.channels.map(([a, c]) => `<p class="cap-l"><b>${esc(a)}</b> : ${esc(c)}</p>`).join('')}<p class="cap-l"><b>${esc(H.def[0])}</b> : ${esc(H.def[1])}</p><p class="cap-l"><b>${esc(H.cross[0])}</b> : ${esc(H.cross[1])}</p></details>` + note;
+  } else if (ui.ch === 'gk') {
+    const card = g => `<div class="card gk"><div class="row" style="align-items:baseline"><h3 style="margin:0">${esc(g[0])}</h3><span class="tag" style="margin-left:auto">Clé ${g[1]}</span></div>
+      <div class="gk-s"><div><span>Ombre</span><b>${esc(g[2])}</b></div><i>›</i><div><span>Don</span><b>${esc(g[3])}</b></div><i>›</i><div><span>Siddhi</span><b>${esc(g[4])}</b></div></div><p class="mut" style="margin:8px 0 0;font-style:italic">${esc(g[5])}</p></div>`;
+    b = '<p class="mut">L\'ombre n\'est pas un défaut : c\'est la porte vers ton don. Contemple une clé par semaine.</p><h3 class="sec">Séquence d\'activation</h3>' + GL.GK.slice(0, 4).map(card).join('')
+      + `<details class="card"><summary><b>Séquence de Vénus</b> <span class="mut sm">relations</span></summary>${GL.GK.slice(4, 9).map(card).join('')}</details>`
+      + `<details class="card"><summary><b>Séquence de la Perle</b> <span class="mut sm">prospérité</span></summary>${GL.GK.slice(9).map(card).join('')}</details>` + note;
+  } else {
+    b = `<div class="card">${GL.SKY.map(([p, s, d]) => `<div class="sky"><div class="row"><b>${esc(p)}</b><span class="tag" style="margin-left:auto">${esc(s)}</span></div><p class="mut sm" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>` + note;
+  }
+  return t + b;
+};
 M.habits = () => {
   const t = T(), hs = habitsOn(), v = ui.hv;
   let body;

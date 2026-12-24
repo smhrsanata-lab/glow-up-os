@@ -228,3 +228,75 @@ GL.AFFIRM = [
   ['Comme la lune, j\'ai mes cycles. Ralentir fait aussi partie de mon chemin. (Cancer, signe de la Lune)', 'ciel'],
   ['Je suis née près d\'une nouvelle lune : chaque recommencement m\'appartient.', 'ciel']
 ];
+
+/* ===== Mon chemin : thème calculé aux éphémérides (30/06/2000, 14h15, Bourg-la-Reine, UTC+2).
+   Résultats identiques à ±30 min. Inspiration et connaissance de soi, pas une prédiction ni un avis médical. ===== */
+GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Ascendant Balance';
+GL.AFFIRM.push(
+  ['Je crée de l\'harmonie autour de moi sans me perdre moi-même. (Ascendant Balance)', 'ciel'],
+  ['Ma douceur et mon sens de la beauté ouvrent des portes. (Ascendant Balance)', 'ciel'],
+  ['Je peux peser le pour et le contre, puis choisir. Je n\'ai pas besoin de plaire à tout le monde. (Ascendant Balance)', 'ciel'],
+  ['Ma vocation passe par le cœur : je bâtis quelque chose qui prend soin des autres. (Milieu du Ciel en Cancer)', 'ciel'],
+  ['J\'attends que la vie me parle, puis je fonce. Mon énergie sait. (Manifesting Generator)', 'hd'],
+  ['Mon ventre dit oui ou non avant ma tête. Je l\'écoute. (Autorité sacrale)', 'hd'],
+  ['J\'ai le droit de sauter des étapes et d\'aimer plusieurs choses à la fois. (Manifesting Generator)', 'hd'],
+  ['Mes essais et mes erreurs sont ma sagesse en construction. (Profil 6/2)', 'hd'],
+  ['Je m\'accorde du temps seule : c\'est là que mes talents mûrissent. (Profil 6/2)', 'hd'],
+  ['Les émotions des autres ne sont pas les miennes. Je les laisse passer. (Plexus solaire ouvert)', 'hd'],
+  ['Je n\'ai pas à savoir qui je suis pour toujours. Je suis libre d\'évoluer. (Centre G ouvert)', 'hd'],
+  ['Je transforme la pression en calme. Je fais une chose à la fois. (Gene Key 52 : de la Tension à la Retenue)', 'hd'],
+  ['Ma joie de vivre est mon carburant. J\'améliore les choses par plaisir. (Gene Key 58 : la Vitalité)', 'hd'],
+  ['Je prends ma place avec autorité et bienveillance. (Gene Key 21 : l\'Autorité)', 'hd'],
+  ['J\'ai déjà en moi les ressources dont j\'ai besoin. (Gene Key 48 : l\'Ingéniosité)', 'hd'],
+  ['Je donne avec générosité et je sais aussi recevoir. (Gene Key 27 : l\'Altruisme)', 'hd']
+);
+
+GL.SKY = [
+  ['Soleil', 'Cancer 9°', 'Ton cœur : intuition, sensibilité, besoin de sécurité et de prendre soin.'],
+  ['Lune', 'Gémeaux 21°', 'Tes émotions passent par les mots et les idées : parler, écrire, apprendre t\'apaise.'],
+  ['Ascendant', 'Balance 11°', 'Ce qu\'on voit de toi : élégance, diplomatie, goût de l\'harmonie et du beau.'],
+  ['Milieu du Ciel', 'Cancer 14°', 'Ta voie publique : créer quelque chose de chaleureux, qui nourrit et protège.'],
+  ['Mercure', 'Cancer 18°', 'Ta pensée est intuitive et a de la mémoire. Tu parles avec le cœur.'],
+  ['Vénus', 'Cancer 14°', 'En amour et en amitié : loyauté, tendresse, besoin d\'un lien sûr.'],
+  ['Mars', 'Cancer 9°', 'Ton énergie d\'action se réveille pour protéger ce que tu aimes.'],
+  ['Jupiter', '0° Gémeaux', 'Ta chance grandit en apprenant, en communiquant, en reliant les gens.'],
+  ['Saturne', 'Taureau 27°', 'Ta leçon : la patience. Construire lentement, solidement, avec ton corps.'],
+  ['Nœud Nord', 'Cancer 25°', 'Ta direction d\'évolution : la douceur, le foyer intérieur, oser ressentir.']
+];
+
+GL.HD = {
+  type: ['Manifesting Generator', 'Une énergie puissante et rapide, faite pour les projets qui te passionnent. Tu peux mener plusieurs choses à la fois et sauter des étapes.'],
+  strategy: ['Répondre, puis informer', 'Au lieu de forcer, laisse la vie te présenter des options (un message, une proposition, une idée qui passe) et observe ta réponse intérieure. Quand c\'est oui, préviens les personnes concernées avant de foncer : ça t\'évite les résistances.'],
+  signature: ['Satisfaction et paix', 'Le signe que tu es alignée.'],
+  notself: ['Frustration et colère', 'Le signe que tu as dit oui avec ta tête, ou que tu as forcé. Pas un échec : un signal.'],
+  authority: ['Autorité sacrale', 'Ta bonne décision est une réponse du ventre, immédiate : un « hmm-hmm » d\'élan ou un « un-un » de fermeture. Pose-toi des questions fermées (« Est-ce que j\'ai envie de… ? ») et fais confiance à la première sensation, pas au raisonnement qui suit.'],
+  profile: ['Profil 6/2 : modèle et ermite', 'Ligne 6 : ta vie suit trois saisons. Jusqu\'à environ 30 ans, tu expérimentes, tu tombes, tu apprends (c\'est normal et précieux). Vers 30-50 ans, tu prends de la hauteur et observes. Après, tu deviens un modèle par ton exemple. Ligne 2 : tu as des talents naturels qui mûrissent dans la solitude, et les autres viennent te chercher. Protège tes temps seule.'],
+  defined: [['Sacral', 'Énergie de travail et de vie, durable quand tu aimes ce que tu fais.'], ['Racine', 'Une pression pour avancer : bien canalisée, c\'est de la concentration.'], ['Ego / Cœur', 'Volonté, sens de la valeur et des ressources.'], ['Gorge', 'Tu sais te faire entendre et concrétiser.'], ['Tête et Ajna', 'Un mental inspiré, qui cherche à comprendre et trouve des idées neuves.']],
+  open: [['Centre G (identité, direction)', 'Tu n\'as pas besoin de « te trouver » une fois pour toutes. Les bons lieux et les bonnes personnes te donnent la direction : choisis bien ton environnement.'], ['Plexus solaire (émotions)', 'Tu captes et amplifies les émotions des autres. Demande-toi : « Est-ce à moi ? » Évite de décider pour fuir un conflit ou un malaise.'], ['Rate (intuition du corps, peurs)', 'Tu peux garder trop longtemps ce qui ne te fait pas du bien (relations, habitudes). Ose lâcher.']],
+  channels: [['9-52 · Concentration', 'La capacité de te poser et de te focaliser longtemps sur ce qui compte.'], ['21-45 · Argent (le matérialiste)', 'Un talent pour gérer, diriger, faire fructifier des ressources : très « entrepreneuse ».'], ['24-61 · Conscience (le penseur)', 'Un mental qui reçoit des intuitions et les transforme en compréhension.']],
+  def: ['Définition triple', 'Trois zones d\'énergie séparées : tu as besoin de variété (lieux, personnes, activités) pour te sentir entière. Change d\'environnement quand tu bloques.'],
+  cross: ['Croix d\'angle gauche des Exigences (52/58 | 21/48)', 'Une vie tournée vers la qualité et l\'exigence au service des autres. Le nom de la croix est à confirmer sur un calculateur officiel.']
+};
+
+/* Gene Keys : [nom de la sphère, clé.ligne, ombre, don, siddhi, question à contempler] */
+GL.GK = [
+  ['Œuvre de vie', '52.6', 'Tension', 'Retenue', 'Immobilité', 'Où est-ce que je m\'agite au lieu d\'attendre le bon moment ?'],
+  ['Évolution', '58.6', 'Insatisfaction', 'Vitalité', 'Félicité', 'Qu\'est-ce que j\'améliore aujourd\'hui par pur plaisir, et non par manque ?'],
+  ['Rayonnement', '21.2', 'Contrôle', 'Autorité', 'Vaillance', 'Que puis-je lâcher pour retrouver ma vraie autorité ?'],
+  ['Raison d\'être', '48.2', 'Inadéquation', 'Ingéniosité', 'Sagesse', 'Et si j\'avais déjà tout ce qu\'il faut pour commencer ?'],
+  ['Attraction', '13.6', 'Discorde', 'Discernement', 'Empathie', 'Qui j\'attire, et qu\'est-ce que ça me dit de moi ?'],
+  ['QI', '22.6', 'Déshonneur', 'Grâce dans l\'attitude', 'Grâce', 'Comment accueillir ce moment avec douceur ?'],
+  ['QE', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Est-ce que je donne en me respectant ?'],
+  ['QS', '39.6', 'Provocation', 'Dynamisme', 'Libération', 'Qu\'est-ce qui me provoque, et quelle énergie ça libère en moi ?'],
+  ['Cœur (blessure et trésor)', '52.6', 'Tension', 'Retenue', 'Immobilité', 'De quoi ai-je besoin pour me sentir en sécurité, ici et maintenant ?'],
+  ['Vocation', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Comment mon travail nourrit-il les autres, et moi aussi ?'],
+  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Quelle habitude je répète sans y penser ? Quelle idée neuve veut naître ?']
+];
+
+GL.CAP = [
+  ['Chaque matin', ['Lis ton affirmation, puis demande-toi : « Est-ce que j\'ai envie de… ? » pour 2 ou 3 choses de ta journée. Garde celles qui font « oui » dans le ventre.', 'Si une décision te demande de te convaincre, c\'est souvent un non.']],
+  ['Quand ça coince', ['Frustration ou colère ? Tu as sûrement forcé ou dit oui avec la tête. Pose ce qui peut l\'être, sans culpabiliser.', 'Tu te sens perdue ? Change de lieu, sors, vois quelqu\'un qui te fait du bien : ton centre G ouvert retrouve la direction par l\'environnement.', 'Submergée par une émotion ? Attends avant de répondre. Elle n\'est peut-être pas à toi.']],
+  ['Ton énergie', ['Tu peux avoir plusieurs projets : c\'est ton design, pas de la dispersion. Termine ce qui te nourrit, abandonne sans honte ce qui ne te répond plus.', 'Avant de foncer, préviens : un message à la bonne personne évite bien des blocages.', 'Le soir, épuise sainement ton énergie (sport, création) pour bien dormir.']],
+  ['Ta saison (6/2)', ['Avant 30 ans, tout est expérience. Les « erreurs » sont des données pour la femme sage que tu deviens.', 'Bloque-toi des moments seule chaque semaine : c\'est là que ton talent mûrit.', 'Laisse-toi appeler : les bonnes opportunités viennent souvent te chercher.']],
+  ['Chaque dimanche', ['Note un moment de vraie satisfaction cette semaine : c\'est ta boussole.', 'Note un moment de frustration : qu\'est-ce qu\'il t\'apprend ?', 'Choisis une seule chose à garder et une seule à lâcher.']]
+];
