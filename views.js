@@ -815,12 +815,17 @@ const tBud = t => sum(GL.TCATS.map(([c]) => +t.budget[c] || 0));
 function tripDays(t) { const n = dd(t.start, t.end) + 1, now = T(); const left = now < t.start ? n : now > t.end ? 0 : dd(now, t.end) + 1; return { n, left, before: now < t.start ? dd(now, t.start) : 0, dayNo: now >= t.start && now <= t.end ? dd(t.start, now) + 1 : 0 }; }
 V.voyage = () => { const t = ui.trip && tripOf(ui.trip); return t ? tripView(t) : tripList(); };
 function tripList() {
-  const L = [...S.trips].sort((a, b) => (a.end < T()) - (b.end < T()) || a.start.localeCompare(b.start));
-  return head('Mes voyages', 'Destination, budget, préparation et dépenses sur place.') + `<button class="btn wide" data-a="tripNew" style="margin-bottom:14px">+ Nouveau voyage</button>`
+  const yrs = [...new Set([String(new Date().getFullYear()), ...S.trips.map(t => t.start.slice(0, 4))])].sort();
+  if (!yrs.includes(ui.vy)) ui.vy = yrs.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : yrs[yrs.length - 1];
+  const L = S.trips.filter(t => t.start.slice(0, 4) === ui.vy).sort((a, b) => a.start.localeCompare(b.start));
+  const nb = sum(L.map(t => tripDays(t).n)), bud = sum(L.map(tBud)), sp = sum(L.map(t => tSpent(t)));
+  return head('Mes voyages', 'Destination, budget, préparation et dépenses sur place.') + (yrs.length > 1 ? tabs('vy', yrs.map(y => [y, y])) : '')
+    + `<div class="card" style="background:var(--rose)"><span class="sm">Mon année ${ui.vy}</span><div class="grid2" style="margin-top:8px"><div><h2 style="margin:0">${L.length}</h2><span class="sm">voyage${L.length > 1 ? 's' : ''} · ${nb} jour${nb > 1 ? 's' : ''}</span></div><div><h2 style="margin:0">${eur(sp)}</h2><span class="sm">dépensés${bud ? ' sur ' + eur(bud) + ' prévus' : ''}</span></div></div>${bud ? bar(sp, bud) : ''}</div>`
+    + `<button class="btn wide" data-a="tripNew" style="margin-bottom:14px">+ Nouveau voyage</button>`
     + (L.length ? L.map(t => { const D = tripDays(t), b = tBud(t), s = tSpent(t), past = t.end < T();
       return `<button class="card" data-a="tripOpen" data-id="${t.id}" style="width:100%;text-align:left;border:0;cursor:pointer;${past ? 'opacity:.6' : ''}"><div class="row"><h3 style="margin:0">${esc(t.dest)}</h3><span class="tag" style="margin-left:auto">${past ? 'Terminé' : D.dayNo ? 'Jour ' + D.dayNo + '/' + D.n : 'J-' + D.before}</span></div>
-      <p class="mut sm" style="margin:4px 0 8px">${fD(t.start, { day: 'numeric', month: 'short' })} → ${fD(t.end, { day: 'numeric', month: 'short', year: 'numeric' })} · ${D.n} jour${D.n > 1 ? 's' : ''}</p>${b ? `<span class="sm">${eur(s)} dépensés sur ${eur(b)}</span>${bar(s, b)}` : '<span class="sm mut">Budget à définir</span>'}</button>`; }).join('')
-      : '<div class="card empty">Aucun voyage pour l\'instant. Où as-tu envie d\'aller ?</div>')
+      <p class="mut sm" style="margin:4px 0 8px" data-cap>${fD(t.start, { day: 'numeric', month: 'long' })} → ${fD(t.end, { day: 'numeric', month: 'long' })} · ${D.n} jour${D.n > 1 ? 's' : ''}</p>${b ? `<span class="sm">${eur(s)} dépensés sur ${eur(b)}</span>${bar(s, b)}` : '<span class="sm mut">Budget à définir</span>'}</button>`; }).join('')
+      : `<div class="card empty">Aucun voyage prévu en ${ui.vy}. Où as-tu envie d'aller ?</div>`)
     + `<details class="card"><summary><b>Conseils pour voyager malin</b></summary>${tipsHtml()}</details>`;
 }
 const tipsHtml = () => GL.TRIP_TIPS.map(([h, L]) => `<h3 style="margin:14px 0 4px">${esc(h)}</h3>${L.map(x => `<p class="cap-l">${esc(x)}</p>`).join('')}`).join('');
@@ -870,7 +875,7 @@ F.trip = f => {
   let t = f.id && tripOf(f.id);
   if (!t) { t = { id: uid(), budget: {}, exp: [], check: GL.TRIP_CHECK.map(x => ({ t: x, done: false })), notes: '' }; S.trips.push(t); ui.trip = t.id; ui.vt = 'bud'; }
   Object.assign(t, { dest: f.dest.trim(), start: f.start, end: f.end, people: Math.max(1, +f.people || 1), cur: f.cur.trim().toUpperCase(), rate: +f.rate || 0 });
-  save('trips'); toast('Voyage enregistré');
+  ui.vy = t.start.slice(0, 4); save('trips'); toast('Voyage enregistré');
 };
 F.tripBud = f => { const t = tripOf(f.id); GL.TCATS.forEach(([c]) => t.budget[c] = +f[c] || 0); save('trips'); toast('Budget enregistré'); };
 F.exp = f => { const t = tripOf(f.id), a = +f.amount; t.exp.push({ id: uid(), d: f.d, cat: f.cat, amount: a, cur: f.cur, eur: f.cur === 'LOC' && t.rate ? a / t.rate : a, note: f.note.trim() }); save('trips'); toast('Dépense notée'); };
