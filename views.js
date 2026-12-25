@@ -152,7 +152,7 @@ function flowView() {
 function donut(segs, center, sub) {
   const tot = sum(segs.map(s => s.v)), r = 44, C = 2 * Math.PI * r; let off = 0;
   const arcs = tot ? segs.filter(s => s.v > 0).map(s => { const len = s.v / tot * C, gap = segs.filter(x => x.v > 0).length > 1 ? 2 : 0; const el = `<circle r="${r}" cx="62" cy="62" fill="none" stroke="${s.c}" stroke-width="17" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 62 62)"/>`; off += len; return el; }).join('') : `<circle r="${r}" cx="62" cy="62" fill="none" stroke="var(--soft)" stroke-width="17"/>`;
-  return `<div class="donut"><svg viewBox="0 0 124 124" role="img" aria-label="${esc(sub)}">${arcs}<text x="62" y="63" text-anchor="middle" font-size="21" font-weight="600" fill="var(--choco)" font-family="DM Sans,system-ui,sans-serif">${esc(center)}</text><text x="62" y="80" text-anchor="middle" font-size="10" fill="var(--mut)" font-family="DM Sans,system-ui,sans-serif">${esc(sub)}</text></svg>
+  return `<div class="donut"><svg viewBox="0 0 124 124" role="img" aria-label="${esc(sub)}">${arcs}<text x="62" y="63" text-anchor="middle" font-size="${String(center).length > 6 ? 15 : String(center).length > 4 ? 18 : 21}" font-weight="600" fill="var(--choco)" font-family="DM Sans,system-ui,sans-serif">${esc(center)}</text><text x="62" y="80" text-anchor="middle" font-size="10" fill="var(--mut)" font-family="DM Sans,system-ui,sans-serif">${esc(sub)}</text></svg>
   <div class="lg">${segs.map(s => `<div><i style="background:${s.c}"></i>${esc(s.l)}<b>${s.t ?? s.v}</b></div>`).join('')}</div></div>`;
 }
 const DC = ['var(--choco)', 'var(--rose2)', 'var(--rose)', 'var(--sable)', 'var(--mut)'];
@@ -460,8 +460,8 @@ function fShop() {
 }
 
 /* ================= PLUS ================= */
-const MORE = [['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
-['ideas', 'Idées & inspirations', 'Tout noter, vite'], ['budget', 'Budget perso', 'Entrées et dépenses'], ['care', 'Self-care', 'Rituels pour toi'], ['vision', 'Tableau de vision', 'Ce que tu construis'],
+const MORE = [['budget', 'Budget & épargne', 'Enveloppes, camemberts, dépenses'], ['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
+['ideas', 'Idées & inspirations', 'Tout noter, vite'], ['care', 'Self-care', 'Rituels pour toi'], ['vision', 'Tableau de vision', 'Ce que tu construis'],
 ['notif', 'Rappels & notifications', 'Ce qui marche vraiment'], ['settings', 'Réglages & sauvegarde', 'Profil, cibles, export']];
 V.more = () => {
   if (ui.more === 'menu') return head('Plus') + `<div class="grid2">${MORE.map(([v, t, d], i) => `<button class="card" data-a="goMore" data-v="${v}" style="text-align:left;border:0;cursor:pointer;margin:0;${i === 0 ? 'background:var(--rose)' : i === 1 ? 'background:var(--choco);color:var(--bg)' : ''}"><h3 style="${i === 1 ? 'color:var(--bg)' : ''}">${t}</h3><span class="sm" style="opacity:.75">${d}</span></button>`).join('')}</div>`;
@@ -566,7 +566,8 @@ M.goals = () => `${S.goals.map(g => { const d = g.steps.filter(s => s.done).leng
 M.ideas = () => `<form data-f="idea" class="card"><textarea name="t" placeholder="Une idée, une inspiration, une offre, un contenu…" required style="min-height:70px"></textarea>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><select name="tag" aria-label="Catégorie">${opt(['Business', 'Contenu', 'Corps', 'Perso', 'Inspiration'].map(x => [x, x]))}</select><button class="btn">Noter</button></div></form>
   ${S.ideas.slice().reverse().map(i => `<div class="card"><div class="row" style="border:0;padding:0;align-items:flex-start"><div class="grow"><p style="white-space:pre-wrap;margin:0">${esc(i.t)}</p><p class="mut sm">${esc(i.tag)} · ${dateTag(i.date)}</p></div><button class="ib" data-a="ideaTask" data-id="${i.id}" title="En faire une tâche">→ tâche</button><button class="ib" data-a="ideaDel" data-id="${i.id}" aria-label="Supprimer">×</button></div></div>`).join('')}`;
-M.budget = () => {
+M.budget = () => { ui.bt = ui.bt || 'plan'; return tabs('bt', [['plan', 'Mon plan du mois'], ['mois', 'Mes dépenses']]) + (ui.bt === 'plan' ? budPlan() : budMonth()); };
+function budMonth() {
   const m = ui.bmonth, es = S.budget.filter(b => b.date.startsWith(m)), inn = sum(es.filter(b => b.type === 'in').map(b => b.amount)), out = sum(es.filter(b => b.type === 'out').map(b => b.amount));
   const cats = {}; es.filter(b => b.type === 'out').forEach(b => cats[b.cat] = (cats[b.cat] || 0) + +b.amount);
   const mx = Math.max(1, ...Object.values(cats));
@@ -576,7 +577,39 @@ M.budget = () => {
   ${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="margin-top:10px"><div class="sm" style="display:flex;justify-content:space-between"><span>${esc(c)}</span><b>${eur(v)}</b></div><div class="bar"><i style="width:${v / mx * 100}%"></i></div></div>`).join('')}</div>
   <button class="btn wide" data-a="budNew">+ Entrée ou dépense</button>
   <div class="card" style="margin-top:14px">${es.slice().sort((a, b) => b.date.localeCompare(a.date)).map(b => `<div class="row"><div class="grow"><div class="t">${esc(b.label)}</div><div class="mut sm">${dateTag(b.date)} · ${esc(b.cat)}</div></div><b>${b.type === 'in' ? '+' : '−'}${eur(b.amount)}</b><button class="ib" data-a="budDel" data-id="${b.id}" aria-label="Supprimer">×</button></div>`).join('') || empty('Aucun mouvement ce mois-ci.')}</div>`;
-};
+}
+
+/* ===== Plan du mois : enveloppes ===== */
+const ENV_DEF = [['fixe', 'Charges fixes', '#4a2c22', ['Logement', 'Transport', 'Abonnements']], ['courses', 'Courses & maison', '#c98b6b', ['Courses']], ['voyage', 'Voyage', '#e294aa', ['Voyage']], ['loisirs', 'Loisirs & sorties', '#e8b04a', ['Sorties']], ['care', 'Self-care & sport', '#9b86c9', ['Beauté & self-care', 'Sport & santé']], ['shop', 'Shopping', '#6f9fc4', ['Shopping']], ['epargne', 'Épargne de sécurité', '#7fa37a', ['Épargne']]];
+const ENV_COLORS = ['#d97b6c', '#5fa8a0', '#b5838d', '#8d99ae', '#c2a878'];
+function envs() { if (!S.profile.envs) S.profile.envs = ENV_DEF.map(([id, n, c, cats]) => ({ id, n, c, cats, amt: 0 })); const e = S.profile.envs.find(x => x.id === 'voyage'); if (e) e.amt = +S.profile.tripMonth || 0; return S.profile.envs; }
+const monthsUntil = d => { const a = P(T()), b = P(d); return Math.max(1, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()); };
+function tripSuggest() { const L = S.trips.filter(t => t.end >= T()).map(t => { const rest = Math.max(0, tBud(t) - tSpent(t)), m = monthsUntil(t.start); return { t, rest, m, pm: rest / m }; }).filter(x => x.rest > 0); return { L, tot: sum(L.map(x => x.pm)) }; }
+function envSpent(e, m) {
+  let s = sum(S.budget.filter(b => b.type === 'out' && b.date.startsWith(m) && (e.cats || []).includes(b.cat)).map(b => +b.amount));
+  if (e.id === 'voyage') for (const t of S.trips) { s += sum(t.exp.filter(x => x.d.startsWith(m)).map(x => x.eur)); for (const x of t.tickets || []) if (x.status !== 'est') s += sum(x.pay.filter(p => p.paid && p.d.startsWith(m)).map(p => p.amt)); }
+  return s;
+}
+function budPlan() {
+  const E = envs(), inc = +S.profile.income || 0, att = sum(E.map(e => +e.amt || 0)), free = inc - att, m = T().slice(0, 7), sg = tripSuggest();
+  const segs = E.filter(e => +e.amt > 0).map(e => ({ l: e.n, v: +e.amt, t: eur(e.amt), c: e.c })).concat(free > 0 ? [{ l: 'Pas encore attribué', v: free, t: eur(free), c: 'var(--soft)' }] : []);
+  const ep = E.find(e => e.id === 'epargne'), vo = E.find(e => e.id === 'voyage');
+  return `<div class="card"><h3>Mon revenu du mois</h3><form data-f="income" class="row" style="gap:8px"><input name="inc" type="number" inputmode="decimal" min="0" value="${inc || ''}" placeholder="Ex : 1800 €" style="flex:1"><button class="btn sm">OK</button></form><p class="mut sm" style="margin:6px 0 0">Ce qui rentre en moyenne chaque mois. Tu peux le changer quand tu veux.</p></div>
+  ${inc || att ? `<div class="card"><h3>Où va mon argent</h3>${donut(segs.length ? segs : [{ l: 'Rien d\'attribué', v: 1, c: 'var(--soft)' }], eur(att), inc ? 'sur ' + eur(inc) : 'attribués')}
+  ${inc && free < 0 ? `<p class="sm" style="margin:10px 0 0;color:var(--rose2)">Tes enveloppes dépassent ton revenu de ${eur(-free)}. Pas de panique : baisse une enveloppe, ou étale un voyage sur plus de mois.</p>` : inc && free > 0 ? `<p class="sm" style="margin:10px 0 0">Il te reste ${eur(free)} à attribuer. Une idée : l'épargne de sécurité, même 20 €.</p>` : inc ? '<p class="sm" style="margin:10px 0 0">Chaque euro a une mission ✓</p>' : ''}</div>` : ''}
+  ${sg.tot ? `<div class="card" style="background:var(--rose)"><h3>Pour tes voyages</h3><p style="margin:0">D'après tes estimations, mets de côté environ <b>${eur(Math.ceil(sg.tot))} / mois</b>.</p>
+    <div class="sm" style="margin-top:6px">${sg.L.map(x => `${esc(x.t.dest)} : ${eur(x.rest)} restants sur ${x.m} mois → ${eur(Math.ceil(x.pm))}/mois`).join('<br>')}</div>
+    ${Math.ceil(sg.tot) !== Math.round(+vo.amt) ? `<button class="btn sm" data-a="useTripSug" data-v="${Math.ceil(sg.tot)}" style="margin-top:10px">Mettre ${eur(Math.ceil(sg.tot))} dans l'enveloppe Voyage</button>` : '<p class="sm" style="margin:8px 0 0">Ton enveloppe Voyage suit déjà cette suggestion ✓</p>'}</div>` : ''}
+  <form data-f="envs" class="card"><h3>Mes enveloppes par mois</h3>${E.map(e => `<div class="bud-row"><label for="env_${e.id}" style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;background:${e.c};display:inline-block"></i>${esc(e.n)}</label><input id="env_${e.id}" name="${e.id}" type="number" inputmode="decimal" min="0" value="${+e.amt || ''}" placeholder="0 €"></div>`).join('')}
+    <div class="acts" style="margin-top:10px"><button type="button" class="btn ghost sm" data-a="envNew">+ Enveloppe</button><button class="btn">Enregistrer</button></div></form>
+  <div class="card"><h3 data-cap>${fD(m + '-01', { month: 'long' })} : où j'en suis</h3>${E.filter(e => +e.amt > 0 || envSpent(e, m)).map(e => { const s = envSpent(e, m), a = +e.amt || 0, over = a && s > a; return `<div style="margin-top:12px"><div class="sm" style="display:flex;justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:${e.c};display:inline-block"></i>${esc(e.n)}</span><b style="${over ? 'color:var(--rose2)' : ''}">${eur(s)} / ${eur(a)}</b></div><div class="bar"><i style="width:${Math.min(100, a ? s / a * 100 : 100)}%;background:${e.c}"></i></div></div>`; }).join('') || '<p class="mut sm">Remplis tes enveloppes pour suivre ton mois.</p>'}
+  <p class="mut sm" style="margin-top:10px">Les dépenses viennent de l'onglet « Mes dépenses » et, pour Voyage, de tes dépenses sur place et des échéances cochées.</p></div>
+  ${(+ep.amt || +vo.amt) ? `<div class="card"><h3>Dans 12 mois</h3><div class="grid2">${+ep.amt ? `<div><h2 style="margin:0">${eur(ep.amt * 12)}</h2><span class="sm">d'épargne de sécurité</span></div>` : ''}${+vo.amt ? `<div><h2 style="margin:0">${eur(vo.amt * 12)}</h2><span class="sm">pour voyager</span></div>` : ''}</div><p class="mut sm" style="margin:8px 0 0">Si tu gardes ce rythme chaque mois.</p></div>` : ''}`;
+}
+F.income = f => { S.profile.income = +f.inc || 0; save('profile'); toast('Revenu noté'); };
+F.envs = f => { for (const e of envs()) e.amt = +f[e.id] || 0; S.profile.tripMonth = +(f.voyage || 0); save('profile'); toast('Enveloppes enregistrées'); };
+F.envAdd = f => { const E = envs(); E.push({ id: 'e' + uid(), n: f.n.trim(), c: ENV_COLORS[E.length % ENV_COLORS.length], cats: [f.n.trim()], amt: +f.amt || 0 }); save('profile'); toast('Enveloppe ajoutée'); };
+
 M.care = () => `<div class="card" style="background:var(--rose)"><h3>Un moment pour toi</h3><p id="careIdea" class="quote">${esc(ui.care || 'Laisse l\'app choisir un rituel pour aujourd\'hui.')}</p><div class="acts"><button class="btn" data-a="careRand">Choisis pour moi</button>${ui.care ? '<button class="btn ghost" data-a="careDone">Fait</button>' : ''}</div></div>
   <div class="card"><h3>Mes rituels</h3>${S.selfcare.map((s, i) => `<div class="row"><div class="grow">${esc(s)}</div><button class="ib" data-a="careDel" data-i="${i}" aria-label="Retirer">×</button></div>`).join('')}
   <form data-f="careAdd" style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Ajouter un rituel" required><button class="btn">+</button></form></div>`;
@@ -871,6 +904,7 @@ function tripList() {
   return head('Mes voyages', 'Destination, budget, préparation et dépenses sur place.') + (yrs.length > 1 ? tabs('vy', yrs.map(y => [y, y])) : '')
     + `<div class="card" style="background:var(--rose)"><span class="sm">Mon année ${ui.vy}</span><div class="grid2" style="margin-top:8px"><div><h2 style="margin:0">${L.length}</h2><span class="sm">voyage${L.length > 1 ? 's' : ''} · ${nb} jour${nb > 1 ? 's' : ''}</span></div><div><h2 style="margin:0">${eur(sp)}</h2><span class="sm">dépensés${bud ? ' sur ' + eur(bud) + ' prévus' : ''}</span></div></div>${bud ? bar(sp, bud) : ''}</div>`
     + payPlanCard()
+    + `<button class="btn ghost wide" data-a="goMore" data-v="budget" style="margin-bottom:10px">Voir mon budget & mes enveloppes</button>`
     + `<button class="btn wide" data-a="tripNew" style="margin-bottom:14px">+ Nouveau voyage</button>`
     + (L.length ? L.map(t => { const D = tripDays(t), b = tBud(t), s = tSpent(t), past = t.end < T();
       return `<button class="card" data-a="tripOpen" data-id="${t.id}" style="width:100%;text-align:left;border:0;cursor:pointer;${past ? 'opacity:.6' : ''}"><div class="row"><h3 style="margin:0">${esc(t.dest)}</h3><span class="tag" style="margin-left:auto">${past ? 'Terminé' : D.dayNo ? 'Jour ' + D.dayNo + '/' + D.n : 'J-' + D.before}</span></div>
@@ -992,6 +1026,8 @@ Object.assign(A, {
   gkAns: d => { const q = String(d.i).startsWith('hd') ? GL.HDQ[+d.i.slice(2)] : GL.GK[+d.i], g = q.length === 3 ? [q[0], 0, 0, 0, 0, 0, q[1], q[2]] : q; if (!S.gk.introSeen && !String(d.i).startsWith('hd')) { S.gk.introSeen = 1; save('gk'); } sheet(`<h2>${esc(g[0])}</h2><p style="font-weight:600">${esc(g[6])}</p><p class="mut sm" style="font-style:italic">Par exemple : ${esc(g[7])}</p><form data-f="gkAns"><input type="hidden" name="i" value="${d.i}"><textarea name="t" required placeholder="Écris comme ça vient, 2 ou 3 phrases suffisent." style="min-height:120px"></textarea><div class="acts"><button class="btn">Enregistrer</button></div></form>`); },
   tripNew: () => tripSheet(), tripOpen: d => { ui.trip = d.id; ui.vt = 'bud'; R(false); scrollTo(0, 0); }, tripBack: () => { ui.trip = null; R(false); scrollTo(0, 0); },
   tripEdit: d => tripSheet(tripOf(d.id)),
+  envNew: () => sheet(`<h2>Nouvelle enveloppe</h2><form data-f="envAdd"><label>Nom</label><input name="n" required placeholder="Ex : Cadeaux, Formation…"><label>Montant par mois (€)</label><input name="amt" type="number" inputmode="decimal" min="0"><p class="mut sm">Les dépenses notées avec ce nom de catégorie y seront comptées.</p><div class="acts"><button class="btn">Ajouter</button></div></form>`),
+  useTripSug: d => { S.profile.tripMonth = +d.v; save('profile'); R(); toast('Enveloppe Voyage mise à jour'); },
   tkNew: d => tkSheet(tripOf(d.t)), tkEdit: d => { const t = tripOf(d.t); tkSheet(t, t.tickets.find(x => x.id === d.id)); },
   tkPay: d => { const p = tripOf(d.t).tickets.find(x => x.id === d.id).pay[+d.i]; p.paid = !p.paid; save('trips'); R(); if (p.paid) toast('Échéance payée ✓'); },
   tkDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.tickets = t.tickets.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Dépense supprimée'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
@@ -1144,7 +1180,7 @@ Object.assign(A, {
   ideaTask: d => { const i = S.ideas.find(x => x.id === d.id); taskForm({ title: i.t.slice(0, 120), cat: i.tag === 'Business' || i.tag === 'Contenu' ? 'pro' : 'perso' }); },
   bMonth: d => { const x = P(ui.bmonth + '-01'); x.setMonth(x.getMonth() + +d.v); ui.bmonth = mk(k(x)); R(); },
   budNew: () => sheet(`<h2>Entrée ou dépense</h2><form data-f="bud"><div class="chips"><label class="chip on" style="margin:0;color:inherit"><input type="radio" name="type" value="out" checked> Dépense</label><label class="chip" style="margin:0;color:inherit"><input type="radio" name="type" value="in"> Entrée</label></div>
-    <div class="grid2"><div><label for="bl">Libellé</label><input id="bl" name="label" required></div><div><label for="ba">Montant (€)</label><input id="ba" name="amount" type="number" step="0.01" inputmode="decimal" required></div><div><label for="bd">Date</label><input id="bd" type="date" name="date" value="${T()}"></div><div><label for="bc">Catégorie</label><select id="bc" name="cat">${opt(['Courses', 'Logement', 'Transport', 'Sport & santé', 'Beauté & self-care', 'Sorties', 'Shopping', 'Abonnements', 'Pro', 'Épargne', 'Autre'].map(x => [x, x]))}</select></div></div><div class="acts"><button class="btn">Ajouter</button></div></form>`),
+    <div class="grid2"><div><label for="bl">Libellé</label><input id="bl" name="label" required></div><div><label for="ba">Montant (€)</label><input id="ba" name="amount" type="number" step="0.01" inputmode="decimal" required></div><div><label for="bd">Date</label><input id="bd" type="date" name="date" value="${T()}"></div><div><label for="bc">Catégorie</label><select id="bc" name="cat">${opt(['Courses', 'Logement', 'Transport', 'Sport & santé', 'Beauté & self-care', 'Sorties', 'Shopping', 'Abonnements', 'Voyage', 'Pro', 'Épargne', ...envs().filter(e => e.id.startsWith('e')).map(e => e.n), 'Autre'].map(x => [x, x]))}</select></div></div><div class="acts"><button class="btn">Ajouter</button></div></form>`),
   budDel: d => { S.budget = S.budget.filter(x => x.id !== d.id); save('budget'); R(); },
   careRand: () => { ui.care = S.selfcare[Math.floor(Math.random() * S.selfcare.length)]; R(); },
   careDone: () => { setHabit(T(), 'care', true); ui.care = null; toast('Tu as pris soin de toi aujourd\'hui.'); R(); },
