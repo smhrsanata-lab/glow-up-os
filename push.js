@@ -97,7 +97,7 @@ function buildPlan() {
       const r = +e.remind || 0, when = r === 0 ? 'maintenant' : r >= 1440 ? 'demain' : r >= 60 ? 'dans ' + r / 60 + ' h' : 'dans ' + r + ' min';
       add_('e' + e.id + d + e.start + r, at(d, e.start, r), ({ event: 'Event', sport: 'Sport' }[e.kind] || 'Rendez-vous') + ' ' + when, `${e.title} à ${e.start}${e.place ? ' — ' + e.place : ''}`);
     }
-    for (const tr of S.trips || []) for (const kt of tr.tickets || []) kt.pay.forEach((p, i) => { if (!p.paid && p.d === d) add_('tk' + kt.id + i + d, at(d, '09:00'), 'Échéance billet', `${kt.label} : ${(+p.amt).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })} à payer aujourd'hui.`); });
+    for (const tr of S.trips || []) for (const kt of (tr.tickets || []).filter(x => x.status !== 'est')) kt.pay.forEach((p, i) => { if (!p.paid && p.d === d) add_('tk' + kt.id + i + d, at(d, '09:00'), 'Échéance voyage', `${kt.label} : ${(+p.amt).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })} à payer aujourd'hui.`); });
     for (const t of S.tasks) if (!t.done && t.due === d && t.rem) add_('t' + t.id + d + t.rem, at(d, t.rem), 'Petit rappel', t.title + ' — 10 minutes suffisent pour commencer.');
   }
   const x = day(t0), pr = (x.prios || []).map(task).filter(t => t && !t.done);
