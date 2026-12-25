@@ -869,7 +869,7 @@ const tipsHtml = () => GL.TRIP_TIPS.map(([h, L]) => `<h3 style="margin:14px 0 4p
 function tripView(t) {
   const D = tripDays(t), b = tBud(t), s = tSpent(t);
   ui.vt = ui.vt || 'bud';
-  const hd = `<button class="ib" style="margin-top:12px" data-a="tripBack">‹ Voyages</button><div class="card trip-h" style="margin-top:10px"><div class="row"><h2 style="margin:0">${esc(t.dest)}</h2><button class="ib" data-a="tripEdit" data-id="${t.id}" style="margin-left:auto;color:var(--bg)">${IC.dots}</button></div>
+  const hd = `<button class="ib" style="margin-top:12px" data-a="tripBack">‹ Voyages</button><div class="card trip-h" style="margin-top:10px"><div class="row"><h2 style="margin:0">${esc(t.dest)}</h2><button class="btn sm" data-a="tripEdit" data-id="${t.id}" style="margin-left:auto;background:var(--bg);color:var(--choco)">Modifier</button></div>
     <p style="margin:6px 0 0;opacity:.85">${fD(t.start, { day: 'numeric', month: 'long' })} → ${fD(t.end, { day: 'numeric', month: 'long' })} · ${D.n} jours · ${t.people} pers.</p>
     <p style="margin:6px 0 0"><b>${t.end < T() ? 'Voyage terminé' : D.dayNo ? 'Jour ' + D.dayNo + ' sur ' + D.n : 'Départ dans ' + D.before + ' jour' + (D.before > 1 ? 's' : '')}</b></p></div>`;
   const tb = tabs('vt', [['bud', 'Budget'], ['place', 'Sur place'], ['prep', 'Préparer'], ['tips', 'Conseils']]);
@@ -905,7 +905,7 @@ function tripSheet(t) {
   <div class="row" style="gap:8px"><div style="flex:1"><label>Départ</label><input type="date" name="start" required value="${t.start || ''}"></div><div style="flex:1"><label>Retour</label><input type="date" name="end" required value="${t.end || ''}"></div></div>
   <label>Nombre de personnes</label><input type="number" name="people" min="1" value="${t.people || 1}">
   <div class="row" style="gap:8px"><div style="flex:1"><label>Devise locale (facultatif)</label><input name="cur" value="${esc(t.cur || '')}" placeholder="Ex : MAD, USD"></div><div style="flex:1"><label>1 € = combien ?</label><input type="number" name="rate" step="0.0001" min="0" value="${t.rate || ''}" placeholder="Ex : 10.8"></div></div>
-  <p class="mut sm">L'app ne récupère pas les taux de change en direct : note le taux du jour (sur ton appli bancaire par exemple).</p>
+  <p class="mut sm">Tes dépenses, billets et checklist sont gardés si tu changes les dates. L'app ne récupère pas les taux de change en direct : note le taux du jour (sur ton appli bancaire par exemple).</p>
   <div class="acts">${t.id ? `<button type="button" class="btn ghost" data-a="tripDel" data-id="${t.id}">Supprimer</button>` : ''}<button class="btn">${t.id ? 'Enregistrer' : 'Créer'}</button></div></form>`);
 }
 F.trip = f => {
