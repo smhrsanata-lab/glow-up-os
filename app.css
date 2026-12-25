@@ -189,3 +189,4 @@ details .gk{background:none;box-shadow:none;border:0;padding:12px 0 4px;margin:0
 .trip-h{background:var(--choco);color:var(--bg)}.trip-h h2,.trip-h h3{color:var(--bg)}
 .bud-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.bud-row:last-child{border:0}
 .bud-row input{max-width:110px;text-align:right}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}

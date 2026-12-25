@@ -912,6 +912,43 @@ function tripList() {
       : `<div class="card empty">Aucun voyage prévu en ${ui.vy}. Où as-tu envie d'aller ?</div>`)
     + `<details class="card"><summary><b>Conseils pour voyager malin</b></summary>${tipsHtml()}</details>`;
 }
+
+/* ===== Idées & liens d'un voyage ===== */
+const IDEA_T = [['heb', 'Hébergement', '🛏'], ['act', 'Activité', '🎟'], ['lieu', 'Lieu à voir', '📍'], ['resto', 'Resto, café', '🍽'], ['trans', 'Transport', '🚆'], ['autre', 'Autre', '✦']];
+const IDEA_S = [['idee', 'Idée'], ['fav', 'Coup de cœur'], ['ok', 'Choisi']];
+const domainOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const safeUrl = u => { u = (u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+function ideasView(t) {
+  const I = t.ideas || [], fl = ui.ifl || 'all', L = I.filter(x => fl === 'all' || x.type === fl).sort((a, b) => IDEA_S.findIndex(s => s[0] === b.st) - IDEA_S.findIndex(s => s[0] === a.st));
+  const used = IDEA_T.filter(([k]) => I.some(x => x.type === k));
+  return `<button class="btn wide" data-a="ideaNew" data-t="${t.id}" style="margin-bottom:12px">+ Ajouter une idée ou un lien</button>
+  ${used.length > 1 ? `<div class="tabs">${[['all', 'Tout'], ...used.map(([k, l]) => [k, l])].map(([k, l]) => `<button class="chip ${fl === k ? 'on' : ''}" data-a="sub" data-k="ifl" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
+  ${L.length ? L.map(x => { const ty = IDEA_T.find(z => z[0] === x.type) || IDEA_T[5], st = IDEA_S.find(s => s[0] === x.st) || IDEA_S[0];
+    return `<div class="card idea"><div class="row" style="align-items:flex-start"><span style="font-size:20px;line-height:1">${ty[2]}</span><div class="grow"><b>${esc(x.title)}</b><div class="sm mut">${ty[1]}${x.price ? ' · ' + eur2(x.price) : ''}${x.url ? ' · ' + esc(domainOf(x.url)) : ''}</div></div><button class="ib" data-a="ideaEdit" data-t="${t.id}" data-id="${x.id}">${IC.dots}</button></div>
+    ${x.note ? `<p class="sm" style="margin:8px 0 0">${esc(x.note)}</p>` : ''}
+    <div class="chips" style="margin-top:10px">${x.url ? `<a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ouvrir le lien ↗</a>` : ''}
+    ${IDEA_S.map(([k, l]) => `<button class="chip ${x.st === k || (!x.st && k === 'idee') ? 'on' : ''}" data-a="ideaSt" data-t="${t.id}" data-id="${x.id}" data-v="${k}">${k === 'fav' ? '♥ ' : k === 'ok' ? '✓ ' : ''}${l}</button>`).join('')}
+    ${x.price && !x.inBud ? `<button class="chip" data-a="ideaBud" data-t="${t.id}" data-id="${x.id}">+ Au budget</button>` : x.inBud ? '<span class="tag">Dans le budget</span>' : ''}</div></div>`; }).join('')
+  : `<div class="card empty">Garde ici tes trouvailles : hébergements, activités, lieux, restos… avec le lien, le prix et une note. Marque tes coups de cœur, puis ce que tu choisis.</div>`}
+  <p class="mut sm">Astuce : dans Safari ou une appli (Airbnb, Booking, Instagram…), copie le lien avec Partager → Copier, puis colle-le ici. « + Au budget » ajoute le prix en estimation dans tes dépenses prévues.</p>`;
+}
+function ideaSheet(t, x) {
+  x = x || {};
+  sheet(`<h2>${x.id ? 'Modifier' : 'Nouvelle idée'}</h2><form data-f="idea2"><input type="hidden" name="t" value="${t.id}"><input type="hidden" name="id" value="${x.id || ''}">
+  <label>Type</label><div class="chips">${IDEA_T.map(([k, l, ic], i) => `<label class="chip ${(x.type || 'heb') === k ? 'on' : ''}" style="margin:0;color:inherit"><input type="radio" name="type" value="${k}" ${(x.type || 'heb') === k ? 'checked' : ''}> ${ic} ${l}</label>`).join('')}</div>
+  <label>Lien</label><input name="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(x.url || '')}" placeholder="Colle le lien ici">
+  <label>Nom</label><input name="title" value="${esc(x.title || '')}" placeholder="Facultatif si tu mets un lien">
+  <label>Prix (€, facultatif)</label><input name="price" type="number" inputmode="decimal" step="0.01" min="0" value="${x.price || ''}">
+  <label>Note</label><textarea name="note" placeholder="Pourquoi ça te plaît, horaires, quartier…" style="min-height:70px">${esc(x.note || '')}</textarea>
+  <div class="acts">${x.id ? `<button type="button" class="btn ghost" data-a="ideaDel" data-t="${t.id}" data-id="${x.id}">Supprimer</button>` : ''}<button class="btn">${x.id ? 'Enregistrer' : 'Ajouter'}</button></div></form>`);
+}
+F.idea2 = f => {
+  const t = tripOf(f.t); t.ideas = t.ideas || [];
+  const url = safeUrl(f.url); if (f.url.trim() && !url) { toast('Ce lien ne semble pas valide.'); return false; }
+  const title = f.title.trim() || domainOf(url); if (!title) { toast('Mets au moins un nom ou un lien.'); return false; }
+  let x = f.id && t.ideas.find(z => z.id === f.id); if (!x) { x = { id: uid(), st: 'idee' }; t.ideas.push(x); }
+  Object.assign(x, { type: f.type || 'autre', url, title, price: +f.price || 0, note: f.note.trim() }); save('trips'); toast('Enregistré');
+};
 /* Combien je paie chaque mois, tous voyages confondus (échéances pas encore payées) */
 function payPlanCard() {
   const P0 = T().slice(0, 7), months = Array.from({ length: 12 }, (_, i) => { const d = P(P0 + '-01'); d.setMonth(d.getMonth() + i); return k(d).slice(0, 7); });
@@ -935,7 +972,7 @@ function tripView(t) {
   const hd = `<button class="ib" style="margin-top:12px" data-a="tripBack">‹ Voyages</button><div class="card trip-h" style="margin-top:10px"><div class="row"><h2 style="margin:0">${esc(t.dest)}</h2><button class="btn sm" data-a="tripEdit" data-id="${t.id}" style="margin-left:auto;background:var(--bg);color:var(--choco)">Modifier</button></div>
     <p style="margin:6px 0 0;opacity:.85">${fD(t.start, { day: 'numeric', month: 'long' })} → ${fD(t.end, { day: 'numeric', month: 'long' })} · ${D.n} jours · ${t.people} pers.</p>
     <p style="margin:6px 0 0"><b>${t.end < T() ? 'Voyage terminé' : D.dayNo ? 'Jour ' + D.dayNo + ' sur ' + D.n : 'Départ dans ' + D.before + ' jour' + (D.before > 1 ? 's' : '')}</b></p></div>`;
-  const tb = tabs('vt', [['bud', 'Budget'], ['place', 'Sur place'], ['prep', 'Préparer'], ['tips', 'Conseils']]);
+  const tb = tabs('vt', [['bud', 'Budget'], ['ideas', 'Idées & liens'], ['place', 'Sur place'], ['prep', 'Préparer'], ['tips', 'Conseils']]);
   let body = '';
   if (ui.vt === 'bud') {
     body = ticketsCard(t);
@@ -953,6 +990,8 @@ function tripView(t) {
       <div class="row" style="gap:8px;margin-top:8px"><select name="cat" style="flex:1">${GL.TCATS.map(([c, l]) => `<option value="${c}" ${c === 'food' ? 'selected' : ''}>${l}</option>`).join('')}</select><input name="d" type="date" value="${T() >= t.start && T() <= t.end ? T() : t.start}" style="flex:1"></div>
       <input name="note" placeholder="Note (ex : dîner, taxi…)" style="margin-top:8px"><button class="btn wide" style="margin-top:10px">Ajouter</button></form>
       ${t.exp.length ? `<div class="card"><h3>Mes dépenses</h3>${[...t.exp].sort((a, b) => b.d.localeCompare(a.d)).map(e => `<div class="row"><div class="grow"><b>${eur(e.eur)}</b> <span class="sm mut">${e.cur === 'LOC' ? e.amount + ' ' + esc(t.cur) + ' · ' : ''}${(GL.TCATS.find(c => c[0] === e.cat) || [, ''])[1]}${e.note ? ' · ' + esc(e.note) : ''}</span><div class="sm mut">${fD(e.d, { weekday: 'short', day: 'numeric', month: 'short' })}</div></div><button class="ib" data-a="expDel" data-t="${t.id}" data-id="${e.id}" aria-label="Supprimer">×</button></div>`).join('')}</div>` : ''}`;
+  } else if (ui.vt === 'ideas') {
+    body = ideasView(t);
   } else if (ui.vt === 'prep') {
     const dn = t.check.filter(c => c.done).length;
     body = `<div class="card"><h3>À préparer <span class="tag">${dn}/${t.check.length}</span></h3>${bar(dn, t.check.length)}${t.check.map((c, i) => `<div class="row"><button class="chk ${c.done ? 'on' : ''}" data-a="tchk" data-t="${t.id}" data-i="${i}" aria-label="Cocher"></button><div class="grow" style="${c.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(c.t)}</div><button class="ib" data-a="tchkDel" data-t="${t.id}" data-i="${i}" aria-label="Retirer">×</button></div>`).join('')}
@@ -1028,6 +1067,10 @@ Object.assign(A, {
   tripEdit: d => tripSheet(tripOf(d.id)),
   envNew: () => sheet(`<h2>Nouvelle enveloppe</h2><form data-f="envAdd"><label>Nom</label><input name="n" required placeholder="Ex : Cadeaux, Formation…"><label>Montant par mois (€)</label><input name="amt" type="number" inputmode="decimal" min="0"><p class="mut sm">Les dépenses notées avec ce nom de catégorie y seront comptées.</p><div class="acts"><button class="btn">Ajouter</button></div></form>`),
   useTripSug: d => { S.profile.tripMonth = +d.v; save('profile'); R(); toast('Enveloppe Voyage mise à jour'); },
+  ideaNew: d => ideaSheet(tripOf(d.t)), ideaEdit: d => { const t = tripOf(d.t); ideaSheet(t, t.ideas.find(x => x.id === d.id)); },
+  ideaSt: d => { tripOf(d.t).ideas.find(x => x.id === d.id).st = d.v; save('trips'); R(); },
+  ideaBud: d => { const t = tripOf(d.t), x = t.ideas.find(z => z.id === d.id), kd = { heb: ['logement', 'logement'], act: ['act', 'act'], trans: ['trans', 'transport'] }[x.type] || ['autre', 'autre']; t.tickets = t.tickets || []; t.tickets.push({ id: uid(), kind: kd[0], cat: kd[1], status: 'est', label: x.title, airline: '', flight: t.start, price: x.price, n: 1, first: T(), pay: [{ d: T(), amt: x.price, paid: false }] }); x.inBud = 1; save('trips'); R(); toast('Ajouté en estimation au budget'); },
+  ideaDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.ideas = t.ideas.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Supprimé'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
   tkNew: d => tkSheet(tripOf(d.t)), tkEdit: d => { const t = tripOf(d.t); tkSheet(t, t.tickets.find(x => x.id === d.id)); },
   tkPay: d => { const p = tripOf(d.t).tickets.find(x => x.id === d.id).pay[+d.i]; p.paid = !p.paid; save('trips'); R(); if (p.paid) toast('Échéance payée ✓'); },
   tkDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.tickets = t.tickets.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Dépense supprimée'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
