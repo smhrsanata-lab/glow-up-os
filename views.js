@@ -810,7 +810,40 @@ F.import = f => {
 /* ===================== VOYAGES ===================== */
 const dd = (a, b) => Math.round((P(b) - P(a)) / 864e5);
 const tripOf = id => S.trips.find(t => t.id === id);
-const tSpent = (t, cat) => sum(t.exp.filter(e => !cat || e.cat === cat).map(e => e.eur));
+/* Billets : les échéances cochées « payées » comptent comme dépenses de transport */
+const tkPaid = t => sum((t.tickets || []).flatMap(k => k.pay.filter(p => p.paid).map(p => p.amt)));
+const tSpent = (t, cat) => sum(t.exp.filter(e => !cat || e.cat === cat).map(e => e.eur)) + (!cat || cat === 'transport' ? tkPaid(t) : 0);
+const eur2 = n => (+n || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: (+n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+function ticketsCard(t) {
+  const K = t.tickets || [], tot = sum(K.map(k => k.price)), paid = tkPaid(t);
+  const nx = K.flatMap(k => k.pay.filter(p => !p.paid).map(p => ({ ...p, l: k.label }))).sort((a, b) => a.d.localeCompare(b.d))[0];
+  return `<div class="card"><h3>Billets d'avion <button class="btn sm" data-a="tkNew" data-t="${t.id}">+ Billet</button></h3>
+  ${K.length ? `<div class="grid2" style="margin-bottom:6px"><div><span class="sm mut">Total billets</span><h3 style="margin:2px 0 0">${eur2(tot)}</h3></div><div><span class="sm mut">Reste à payer</span><h3 style="margin:2px 0 0">${eur2(tot - paid)}</h3></div></div>${bar(paid, tot)}
+  ${nx ? `<p class="sm" style="margin:8px 0 0">Prochaine échéance : <b>${eur2(nx.amt)}</b> le ${fD(nx.d, { day: 'numeric', month: 'long' })} (${esc(nx.l)})</p>` : '<p class="sm" style="margin:8px 0 0">Tout est payé ✓</p>'}
+  ${K.map(k => `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div class="row"><div class="grow"><b>${esc(k.label)}</b><div class="sm mut">${[k.airline, k.flight ? 'vol le ' + fD(k.flight, { day: 'numeric', month: 'short' }) : '', eur2(k.price), k.n > 1 ? 'en ' + k.n + ' fois' : 'en 1 fois'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="ib" data-a="tkEdit" data-t="${t.id}" data-id="${k.id}">${IC.dots}</button></div>
+    ${k.pay.map((p, i) => `<div class="row" style="padding:4px 0"><button class="chk ${p.paid ? 'on' : ''}" data-a="tkPay" data-t="${t.id}" data-id="${k.id}" data-i="${i}" aria-label="Payé"></button><div class="grow sm" style="${p.paid ? 'opacity:.6' : ''}">${k.n > 1 ? 'Échéance ' + (i + 1) + ' · ' : ''}${fD(p.d, { day: 'numeric', month: 'short', year: 'numeric' })}</div><b class="sm">${eur2(p.amt)}</b></div>`).join('')}</div>`).join('')}`
+  : '<p class="mut sm" style="margin:0">Ajoute tes billets : prix, et paiement en une ou plusieurs fois. Les échéances payées comptent dans ton budget transport.</p>'}</div>`;
+}
+function tkSheet(t, k) {
+  k = k || {};
+  sheet(`<h2>${k.id ? 'Modifier le billet' : 'Nouveau billet'}</h2><form data-f="tk"><input type="hidden" name="t" value="${t.id}"><input type="hidden" name="id" value="${k.id || ''}">
+  <label>Trajet</label><input name="label" required value="${esc(k.label || '')}" placeholder="Ex : Paris → ${esc(t.dest)} (aller-retour)">
+  <div class="row" style="gap:8px"><div style="flex:1"><label>Compagnie</label><input name="airline" value="${esc(k.airline || '')}" placeholder="Facultatif"></div><div style="flex:1"><label>Date du vol</label><input type="date" name="flight" value="${k.flight || t.start}"></div></div>
+  <label>Prix total (€)</label><input name="price" type="number" inputmode="decimal" step="0.01" min="0" required value="${k.price || ''}">
+  <div class="row" style="gap:8px"><div style="flex:1"><label>Paiement</label><select name="n">${[1, 2, 3, 4, 5, 6, 10, 12].map(n => `<option value="${n}" ${(k.n || 1) === n ? 'selected' : ''}>${n === 1 ? 'En 1 fois' : 'En ' + n + ' fois'}</option>`).join('')}</select></div><div style="flex:1"><label>1er paiement</label><input type="date" name="first" value="${k.first || T()}"></div></div>
+  <p class="mut sm">En plusieurs fois : une échéance par mois à partir du 1er paiement. Tu coches chaque échéance quand elle est payée${k.id ? '. Modifier le prix ou le nombre de fois recalcule les échéances' : ''}.</p>
+  <div class="acts">${k.id ? `<button type="button" class="btn ghost" data-a="tkDel" data-t="${t.id}" data-id="${k.id}">Supprimer</button>` : ''}<button class="btn">${k.id ? 'Enregistrer' : 'Ajouter'}</button></div></form>`);
+}
+F.tk = f => {
+  const t = tripOf(f.t); t.tickets = t.tickets || [];
+  const price = Math.round((+f.price || 0) * 100) / 100, n = Math.max(1, +f.n || 1);
+  let tk = f.id && t.tickets.find(x => x.id === f.id);
+  const same = tk && tk.price === price && tk.n === n && tk.first === f.first;
+  if (!tk) { tk = { id: uid() }; t.tickets.push(tk); }
+  Object.assign(tk, { label: f.label.trim(), airline: f.airline.trim(), flight: f.flight, price, n, first: f.first });
+  if (!same) { const part = Math.floor(price / n * 100) / 100; tk.pay = Array.from({ length: n }, (_, i) => { const d = P(f.first); d.setMonth(d.getMonth() + i); return { d: k(d), amt: i === n - 1 ? Math.round((price - part * (n - 1)) * 100) / 100 : part, paid: n === 1 }; }); }
+  save('trips'); toast('Billet enregistré');
+};
 const tBud = t => sum(GL.TCATS.map(([c]) => +t.budget[c] || 0));
 function tripDays(t) { const n = dd(t.start, t.end) + 1, now = T(); const left = now < t.start ? n : now > t.end ? 0 : dd(now, t.end) + 1; return { n, left, before: now < t.start ? dd(now, t.start) : 0, dayNo: now >= t.start && now <= t.end ? dd(t.start, now) + 1 : 0 }; }
 V.voyage = () => { const t = ui.trip && tripOf(ui.trip); return t ? tripView(t) : tripList(); };
@@ -842,8 +875,9 @@ function tripView(t) {
   const tb = tabs('vt', [['bud', 'Budget'], ['place', 'Sur place'], ['prep', 'Préparer'], ['tips', 'Conseils']]);
   let body = '';
   if (ui.vt === 'bud') {
+    body = ticketsCard(t);
     const sug = Math.round((b - (+t.budget.autre || 0)) * 0.1);
-    body = `<form data-f="tripBud" class="card"><h3>Budget prévu</h3><input type="hidden" name="id" value="${t.id}">${GL.TCATS.map(([c, l]) => `<div class="bud-row"><label for="b_${c}">${l}</label><input id="b_${c}" name="${c}" type="number" inputmode="decimal" min="0" step="1" value="${+t.budget[c] || ''}" placeholder="0 €"></div>`).join('')}
+    body += `<form data-f="tripBud" class="card"><h3>Budget prévu</h3><input type="hidden" name="id" value="${t.id}">${GL.TCATS.map(([c, l]) => `<div class="bud-row"><label for="b_${c}">${l}</label><input id="b_${c}" name="${c}" type="number" inputmode="decimal" min="0" step="1" value="${+t.budget[c] || ''}" placeholder="0 €"></div>`).join('')}
       <p class="mut sm" style="margin:10px 0">Conseil : garde environ 10 % pour les imprévus${sug > 0 ? ` (≈ ${eur(sug)})` : ''}.</p><button class="btn wide">Enregistrer le budget</button></form>
       <div class="grid2"><div class="card" style="margin:0"><span class="sm mut">Total</span><h3>${eur(b)}</h3></div><div class="card" style="margin:0"><span class="sm mut">Par jour${t.people > 1 ? ' / pers.' : ''}</span><h3>${eur(b / D.n / (t.people || 1))}</h3></div></div>
       ${s ? `<div class="card" style="margin-top:12px"><h3>Dépensé par catégorie</h3>${donut(GL.TCATS.map(([c, l], i) => ({ l, v: Math.round(tSpent(t, c)), t: eur(tSpent(t, c)), c: DC[i % DC.length] })), eur(s), 'dépensés')}</div>` : ''}`;
@@ -928,6 +962,9 @@ Object.assign(A, {
   gkAns: d => { const q = String(d.i).startsWith('hd') ? GL.HDQ[+d.i.slice(2)] : GL.GK[+d.i], g = q.length === 3 ? [q[0], 0, 0, 0, 0, 0, q[1], q[2]] : q; if (!S.gk.introSeen && !String(d.i).startsWith('hd')) { S.gk.introSeen = 1; save('gk'); } sheet(`<h2>${esc(g[0])}</h2><p style="font-weight:600">${esc(g[6])}</p><p class="mut sm" style="font-style:italic">Par exemple : ${esc(g[7])}</p><form data-f="gkAns"><input type="hidden" name="i" value="${d.i}"><textarea name="t" required placeholder="Écris comme ça vient, 2 ou 3 phrases suffisent." style="min-height:120px"></textarea><div class="acts"><button class="btn">Enregistrer</button></div></form>`); },
   tripNew: () => tripSheet(), tripOpen: d => { ui.trip = d.id; ui.vt = 'bud'; R(false); scrollTo(0, 0); }, tripBack: () => { ui.trip = null; R(false); scrollTo(0, 0); },
   tripEdit: d => tripSheet(tripOf(d.id)),
+  tkNew: d => tkSheet(tripOf(d.t)), tkEdit: d => { const t = tripOf(d.t); tkSheet(t, t.tickets.find(x => x.id === d.id)); },
+  tkPay: d => { const p = tripOf(d.t).tickets.find(x => x.id === d.id).pay[+d.i]; p.paid = !p.paid; save('trips'); R(); if (p.paid) toast('Échéance payée ✓'); },
+  tkDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.tickets = t.tickets.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Billet supprimé'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
   tripDel: (d, el) => { if (el.dataset.sure) { S.trips = S.trips.filter(t => t.id !== d.id); ui.trip = null; save('trips'); closeSheet(); R(); toast('Voyage supprimé'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
   expDel: d => { const t = tripOf(d.t); t.exp = t.exp.filter(e => e.id !== d.id); save('trips'); R(); },
   tchk: d => { const c = tripOf(d.t).check[+d.i]; c.done = !c.done; save('trips'); R(); },
