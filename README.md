@@ -31,6 +31,8 @@ Plus → Réglages & sauvegarde → **Synchro PC ⇄ téléphone**, à faire sur
 
 Les données sont chiffrées sur l'appareil avec la phrase secrète (AES-GCM, PBKDF2) puis déposées dans la branche `sync-data` : illisibles sans la phrase, même sur un dépôt public. Synchro à l'ouverture, quelques secondes après chaque modification et toutes les 2 minutes. Si les deux appareils modifient la même rubrique entre deux synchros, les éléments sont fusionnés (au pire, un élément supprimé réapparaît). Les photos restent sur l'appareil où elles ont été ajoutées.
 
+Une fois par jour, les anciennes copies de la branche `sync-data` sont effacées : seule la dernière est gardée, telle quelle (elle contient toutes les données, bilans compris). Pour un filet de sécurité daté, utilise l'export.
+
 ## Notifications push
 
 1. L'app calcule tes rappels des 8 prochains jours d'après tes données, les **chiffre** et les dépose dans la branche `push-data` avec ton jeton GitHub.

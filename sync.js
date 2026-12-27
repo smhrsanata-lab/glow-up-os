@@ -98,6 +98,29 @@ const GSYNC = {
     throw new Error('Envoi de la synchro impossible (GitHub ' + r.status + ').');
   },
 
+  /* Une fois par jour : on efface les anciennes copies de la branche de synchro.
+     La dernière copie (qui contient TOUTES tes données, bilans compris) est reprise
+     telle quelle, au bit près : seul l'historique des copies précédentes disparaît. */
+  async squash() {
+    const ref = async () => {
+      const r = await fetch(PUSH.api('/git/ref/heads/' + this.branch), { headers: PUSH.headers(), cache: 'no-store' });
+      if (!r.ok) throw new Error('ref ' + r.status);
+      return (await r.json()).object.sha;
+    };
+    const head = await ref();
+    const c = await fetch(PUSH.api('/git/commits/' + head), { headers: PUSH.headers(), cache: 'no-store' });
+    if (!c.ok) throw new Error('commit ' + c.status);
+    const cj = await c.json();
+    if (!(cj.parents || []).length) { lsSet('glowos.squashat', String(Date.now())); return; }
+    const n = await fetch(PUSH.api('/git/commits'), { method: 'POST', headers: PUSH.headers(),
+      body: JSON.stringify({ message: 'Synchro Glow Up OS (anciennes copies nettoyées)', tree: cj.tree.sha, parents: [] }) });
+    if (!n.ok) throw new Error('nouveau commit ' + n.status);
+    const nsha = (await n.json()).sha;
+    if (await ref() !== head) return; // l'autre appareil vient d'écrire : on réessaiera plus tard
+    const u = await fetch(PUSH.api('/git/refs/heads/' + this.branch), { method: 'PATCH', headers: PUSH.headers(), body: JSON.stringify({ sha: nsha, force: true }) });
+    if (u.ok) lsSet('glowos.squashat', String(Date.now()));
+  },
+
   /* ---------- fusion ---------- */
   payload() {
     const mods = {};
@@ -164,6 +187,7 @@ const GSYNC = {
       }
       if (!sent) throw new Error('Tes deux appareils ont écrit en même temps. Nouvel essai bientôt.');
       lsSet('glowos.syncat', String(Date.now())); this.state = 'ok'; this.err = '';
+      if (Date.now() - (+lsGet('glowos.squashat') || 0) > 864e5) await this.squash().catch(() => { });
     } catch (e) {
       this.state = 'error'; this.err = e.message || String(e);
       if (!mode && !e.badPw) this.soon(60000);
