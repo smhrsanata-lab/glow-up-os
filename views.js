@@ -648,10 +648,26 @@ function pushCard() {
   <p class="sm">Envoyées par GitHub Actions même quand l'app est fermée : journée pas organisée, repas pas notés, séance prévue, priorité pas commencée, rendez-vous, rappels de tâches, « tu peux encore sauver ta journée », bilans et objectifs. Ton plan est chiffré avant d'être déposé : personne ne peut le lire, même sur un dépôt public.</p>
   <p class="mut sm">Limite honnête : GitHub lance l'envoi toutes les ~10 minutes, parfois avec 5 à 20 min de retard aux heures chargées. Pour un rendez-vous à la minute près, garde aussi l'export Calendrier. Le plan se met à jour quand tu utilises l'app : ouvre-la au moins une fois tous les 7 jours.</p>${body}</div>`;
 }
+function syncCard() {
+  const head = `<div class="card" style="background:var(--soft)"><h3>Synchro PC ⇄ téléphone</h3>`;
+  if (!GSYNC.available()) return head + `<p class="sm">La synchro fonctionne dans la version GitHub Pages (adresse en <b>…github.io</b>), sur le PC comme sur le téléphone, pas dans l'aperçu Claude.</p></div>`;
+  const back = lsGet('glowos.beforesync') ? `<button class="btn sm ghost" data-a="syncRestore">Revenir à avant la 1re synchro</button>` : '';
+  if (!PUSH.token) return head + `<p class="sm">Tes données passent par ton dépôt GitHub, <b>chiffrées</b> sur l'appareil : personne d'autre ne peut les lire. Il faut le même jeton GitHub sur chaque appareil (celui des notifications convient : « Contents : Read and write » sur le dépôt <b>${esc(PUSH.repo.repo)}</b>).</p>
+    <form data-f="pat"><label for="spat">Colle ton jeton GitHub (il reste sur cet appareil)</label><input id="spat" name="pat" type="password" autocomplete="off" required><div class="acts"><button class="btn">Enregistrer le jeton</button></div></form></div>`;
+  if (!GSYNC.on) return head + `<p class="sm">Choisis une <b>phrase secrète</b> et tape <b>la même</b> sur ton PC et sur ton téléphone. Elle chiffre tes données et ne quitte jamais tes appareils.</p>
+    <p class="mut sm">Garde-la précieusement (gestionnaire de mots de passe, note) : sans elle, la copie synchronisée est illisible. Les données déjà sur tes appareils, elles, restent.</p>
+    <form data-f="syncOn"><label for="spw">Phrase secrète (8 caractères minimum)</label><input id="spw" name="pw" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="spw2">Retape-la</label><input id="spw2" name="pw2" type="password" autocomplete="new-password" minlength="8" required>
+    <div class="acts"><button class="btn">Activer la synchro</button></div></form>${back ? `<div class="acts">${back}</div>` : ''}</div>`;
+  return head + `<p class="sm"><b id="syncSt">${esc(GSYNC.status())}</b></p>
+  <p class="mut sm">Automatique : à l'ouverture, quelques secondes après chaque modification et toutes les 2 minutes. Si les deux appareils ont modifié la même rubrique, les éléments sont fusionnés. Les photos restent sur l'appareil où tu les as ajoutées.</p>
+  <div class="acts"><button class="btn sm" data-a="syncNow">Synchroniser maintenant</button><button class="btn sm ghost" data-a="syncOff">Désactiver ici</button>${back}</div></div>`;
+}
 M.settings = () => {
   const p = S.profile, st = { ok: 'Synchronisé avec ton compte Claude (privé)', loading: 'Synchronisation…', error: 'Synchro en pause — tes données restent sur cet appareil', local: 'Enregistré sur cet appareil' }[SYNC.state];
   return `<div class="card"><h3>Sauvegarde</h3><p class="sm"><b>${st}</b>${SYNC.last ? ' · ' + new Date(SYNC.last).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</p>${LOCAL_OK ? '' : '<p class="sm"><b>Attention :</b> l\'appareil refuse l\'enregistrement local. Exporte une sauvegarde.</p>'}
   <p class="mut sm">Pense à exporter une sauvegarde de temps en temps.</p><div class="acts"><button class="btn sm" data-a="export">Exporter (fichier)</button><button class="btn sm ghost" data-a="exportCopy">Copier</button><button class="btn sm ghost" data-a="importOpen">Importer</button></div></div>
+  ${syncCard()}
   <form data-f="settings" class="card"><h3>Mon profil & mes cibles</h3>
   <label for="sn">Prénom</label><input id="sn" name="name" value="${esc(p.name)}">
   <div class="grid2"><div><label for="sp">Protéines / jour (g)</label><input id="sp" name="protein" type="number" inputmode="numeric" value="${p.protein}"></div><div><label for="sw">Eau / jour (verres)</label><input id="sw" name="water" type="number" inputmode="numeric" value="${p.water}"></div>
@@ -821,6 +837,12 @@ F.careAdd = f => { S.selfcare.push(f.n); save('selfcare'); };
 F.habNew = f => { S.habits.push({ id: uid(), n: f.n, on: true }); save('habits'); };
 F.shopAdd = f => { S.groceries.push({ id: uid(), n: f.n, q: f.q, cat: f.cat, done: false, w: ui.shopW }); save('groceries'); };
 F.pat = f => { PUSH.setToken(f.pat); toast('Jeton enregistré sur cet appareil.'); };
+F.syncOn = f => {
+  const pw = (f.pw || '').normalize('NFC');
+  if (pw.length < 8) { toast('8 caractères minimum.'); return false; }
+  if (pw !== (f.pw2 || '').normalize('NFC')) { toast('Les deux phrases ne sont pas identiques.'); return false; }
+  GSYNC.setup(pw);
+};
 F.settings = f => { const p = S.profile; Object.assign(p, { name: f.name.trim(), protein: +f.protein || 130, water: +f.water || 8, caTarget: +f.caTarget || 0, budgetTarget: +f.budgetTarget || 0, height: +f.height || 176, rest: +f.rest || 90, work: +f.work || 25, brk: +f.brk || 5, showWeight: !!f.showWeight }); save('profile'); toast('Réglages enregistrés'); };
 F.remTimes = f => { Object.assign(S.profile, { remMorning: f.remMorning, remLunch: f.remLunch, remSport: f.remSport, remSupp: f.remSupp, remSunday: f.remSunday, remSuppOn: !!f.remSuppOn }); save('profile'); toast('Horaires enregistrés. Réexporte le fichier .ics pour les appliquer au Calendrier.'); };
 F.recNew = f => {
@@ -1312,6 +1334,19 @@ setInterval(reminderLoop, 30000);
 let lastDay = T();
 setInterval(() => { if (T() !== lastDay) { lastDay = T(); ui.prompted = false; R(); startupPrompts(); } }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (T() !== lastDay) { lastDay = T(); ui.prompted = false; } R(); startupPrompts(); renderFocus(); } });
+
+Object.assign(A, {
+  syncPull: () => { closeSheet(); GSYNC.first('pull'); },
+  syncPush: () => { closeSheet(); GSYNC.first('push'); },
+  syncCancel: () => { closeSheet(); GSYNC.off(); R(); },
+  syncNow: () => { toast('Synchronisation…'); GSYNC.run().then(() => toast(GSYNC.state === 'ok' ? 'Synchronisé' : GSYNC.status())); },
+  syncOff: () => { GSYNC.off(); toast('Synchro désactivée sur cet appareil. Tes données y restent.'); R(); },
+  syncRestore: () => sheet(`<h2>Revenir en arrière ?</h2><p class="mut">Cet appareil reprend l'état où il était juste avant sa première synchro. Ce retour sera ensuite synchronisé.</p><div class="acts"><button class="btn ghost" data-a="closeSheet">Annuler</button><button class="btn" data-a="syncRestoreGo">Revenir en arrière</button></div>`),
+  syncRestoreGo: () => {
+    try { const d = JSON.parse(lsGet('glowos.beforesync')); const n = Date.now(); for (const m of MODS) if (m !== 'meta' && d[m] !== undefined) { S[m] = d[m]; S.meta.at[m] = n; } S.profile = { ...defaults().profile, ...S.profile }; save(...MODS.filter(m => m !== 'meta')); closeSheet(); toast('État précédent restauré.'); R(); }
+    catch (e) { toast('Copie introuvable sur cet appareil.'); }
+  }
+});
 
 R(false); renderFocus(); reminderLoop();
 setTimeout(startupPrompts, 600);

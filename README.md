@@ -13,6 +13,7 @@ Hébergée sur GitHub Pages, installable sur l'écran d'accueil de l'iPhone, uti
 | `core.js` | stockage, Pomodoro, rappels, export Calendrier |
 | `views.js` | tous les écrans et actions |
 | `push.js` / `push-config.js` | notifications push (clés publiques seulement) |
+| `sync.js` | synchro chiffrée PC ⇄ téléphone (branche `sync-data`) |
 | `sw.js` | hors-ligne + réception des notifications |
 | `.github/workflows/push.yml` + `push/send.mjs` | envoi des notifications toutes les ~10 min |
 
@@ -20,6 +21,15 @@ Hébergée sur GitHub Pages, installable sur l'écran d'accueil de l'iPhone, uti
 
 Les données sont stockées **sur le téléphone** (stockage de l'app installée). Exporte une sauvegarde de temps en temps : Plus → Réglages → Exporter.
 Sur iPhone, l'app installée a son propre stockage, distinct de Safari : utilise-la toujours depuis son icône.
+
+## Synchro PC ⇄ téléphone
+
+Plus → Réglages & sauvegarde → **Synchro PC ⇄ téléphone**, à faire sur chaque appareil (version …github.io) :
+1. colle le même jeton GitHub (celui des notifications : Contents « Read and write ») ;
+2. choisis une **phrase secrète** et tape **la même** sur les deux appareils ;
+3. sur le 2e appareil, choisis « Récupérer » pour prendre les données du 1er.
+
+Les données sont chiffrées sur l'appareil avec la phrase secrète (AES-GCM, PBKDF2) puis déposées dans la branche `sync-data` : illisibles sans la phrase, même sur un dépôt public. Synchro à l'ouverture, quelques secondes après chaque modification et toutes les 2 minutes. Si les deux appareils modifient la même rubrique entre deux synchros, les éléments sont fusionnés (au pire, un élément supprimé réapparaît). Les photos restent sur l'appareil où elles ont été ajoutées.
 
 ## Notifications push
 
