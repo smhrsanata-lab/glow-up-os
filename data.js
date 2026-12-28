@@ -357,3 +357,47 @@ GL.MED = [
   ['Méditation du matin', '5 minutes', ['Assieds-toi confortablement, le dos soutenu si besoin.', 'Respire 5 fois : inspire 4 secondes, expire 6 secondes.', 'Choisis une intention pour ta journée, en une phrase.', 'Imagine-toi la vivre, et ressens la gratitude.', 'Ouvre les yeux doucement, et souris.']],
   ['Méditation du soir', '5 à 10 minutes', ['Allonge-toi ou assieds-toi, lumière douce.', 'Parcours ton corps de la tête aux pieds et relâche chaque zone.', 'Repasse ta journée sans juger, puis dis 3 mercis.', 'À chaque expiration, laisse partir ce qui pèse.', 'Reste quelques respirations dans le calme avant de dormir.']]
 ];
+
+/* CHEVEUX — planning sur un cycle de 9 semaines : un silk press, puis des soins au naturel.
+   GL.HAIR.plan : [jours après le silk press, type]. Les dates se recalculent si tu déplaces le silk press. */
+GL.HAIR = {
+  start: '2026-12-28', cycle: 63,
+  plan: [[0, 'silk'], [12, 'oil'], [21, 'wash'], [30, 'oil'], [38, 'wash'], [46, 'oil'], [54, 'wash']],
+  types: {
+    silk: { n: 'Silk press', s: 'Suis le guide étape par étape' },
+    oil: { n: 'Grand soin', s: 'Bain d\'huile, lavage, masque' },
+    wash: { n: 'Lavage', s: 'Lavage doux et masque' }
+  },
+  steps: {
+    silk: [
+      ['Laver 2 fois', 'Shampoing clarifiant puis base Aroma-Zone (ou 2 fois la base si tu n\'as pas le clarifiant). Après-shampoing Kératine AA.', '15 min'],
+      ['Masque', 'Masque Aroma-Zone, 10 à 20 min. Rince à fond.', '20 min'],
+      ['Mizani + démêlage', 'Sur cheveux humides, 4 à 6 sections, des pointes vers la racine.', '20 min'],
+      ['Brushing', 'Petites sections, vitesse 1, mèche tendue. Jusqu\'à 100 % sec.', '1 h'],
+      ['Pause', 'Laisse refroidir. Tu peux aussi lisser le lendemain.', '1 h'],
+      ['Mèche test', '1 ou 2 pschitts de Neatly, laisse sécher. Essaie 170 °C, puis 190 °C si ça ne lisse pas. Mouille la mèche : elle doit refriser.', '10 min'],
+      ['Lisser', 'Neatly section par section, bien sec. Peigne devant le fer, un seul passage. Jamais 210 ni 230 °C.', '45 min'],
+      ['Volume et finition', 'Racines levées sur le dessus. Une goutte d\'huile légère sur les pointes. Pin curls et bonnet satin le soir.', '10 min']
+    ],
+    oil: [
+      ['Bain d\'huile', '2 à 3 c. à soupe d\'olive ou de coco tiède sur longueurs et pointes, 30 min sous bonnet de douche.', '30 min'],
+      ['Laver 2 fois', 'Base Aroma-Zone, puis après-shampoing Kératine AA.', '15 min'],
+      ['Masque', 'Masque Aroma-Zone, puis rince.', '20 min'],
+      ['Coiffer', 'Acticurl, puis une coiffure souple qui ne tire pas.', '20 min']
+    ],
+    wash: [
+      ['Laver', 'Base Aroma-Zone, brosse massante en douceur, puis après-shampoing.', '15 min'],
+      ['Masque', 'Masque Aroma-Zone, puis rince.', '20 min'],
+      ['Coiffer', 'Acticurl, puis une coiffure souple qui ne tire pas.', '20 min']
+    ]
+  },
+  grow: [
+    ['Tous les soirs', 'Bonnet satin.'],
+    ['Chaleur', 'Uniquement le jour du silk press, 190 °C maximum.'],
+    ['Pointes', 'Une petite coupe tous les 2 à 4 mois, avec des ciseaux de coiffure ou chez une coiffeuse.'],
+    ['Coiffures', 'Jamais serrées. Si ça tire, desserre.'],
+    ['Stop chaleur', 'Si des mèches restent raides une fois mouillées ou si ça casse beaucoup.']
+  ],
+  have: ['Base shampoing Aroma-Zone', 'Après-shampoing Kératine AA', 'Masque Aroma-Zone', 'Mizani 25 Miracle Milk', 'Neatly protection chaleur', 'Activilong Acticurl', 'Lisseur Remington', 'Sèche-cheveux Elle', 'Bonnet satin et épingles'],
+  buy: ['Shampoing clarifiant (environ 9 €)', 'Peigne à dents larges, si tu n\'en as pas']
+};

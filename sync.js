@@ -10,7 +10,7 @@
      synchros, les éléments sont fusionnés pour ne rien perdre.
    - Les photos (tableau de vision…) restent sur l'appareil où elles ont été ajoutées. */
 
-const SYNC_MAPS = ['days', 'weeks', 'months', 'hlog', 'journal', 'gk'];
+const SYNC_MAPS = ['days', 'weeks', 'months', 'hlog', 'journal', 'gk', 'hair'];
 const gzip = async (u8, mode) => {
   if (!window.CompressionStream) return null;
   const st = new Blob([u8]).stream().pipeThrough(mode === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip'));

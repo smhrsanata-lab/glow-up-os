@@ -3,7 +3,7 @@
    ses actions dans A (clics), C (champs modifiés) ou F (formulaires). */
 
 const V = {}, A = {}, C = {}, F = {};
-const ui = { tab: 'today', ag: 'cal', calMode: 'month', sel: T(), ref: T(), tf: 'today', body: 'seance', food: 'today', fweek: mon(T()),
+const ui = { tab: 'today', ag: 'cal', calMode: 'month', sel: T(), ref: T(), tf: 'today', body: 'seance', hair: 'plan', food: 'today', fweek: mon(T()),
   more: 'menu', hv: 'day', moving: null, ex: null, bmonth: mk(T()), recF: 'all', shopW: mon(T()), restEnd: 0, wte: null, prompted: false, bp: 'week', bref: T(), flow: null };
 const SLOTS = [['b', 'Petit-déjeuner'], ['l', 'Déjeuner'], ['s', 'Collation'], ['d', 'Dîner']];
 const IC = {
@@ -102,13 +102,14 @@ function tiles(d, x) {
   <button class="tile t-work" data-a="tile" data-v="work"><span>Travail</span><b>${wt} tâche${wt > 1 ? 's' : ''}</b><small>${fmtMin(workMin(d, d))} de focus</small></button>
   ${(() => { const sp = x.spi || {}, n = GL.SPI.filter(([id]) => sp[id]).length; return `<button class="tile t-spi" data-a="tile" data-v="spi" style="grid-column:1/-1;min-height:0"><span>Prière & méditation</span><b>${n} / 5</b><small>${n === 5 ? 'journée complète, bravo' : n ? 'chaque moment compte' : '3 prières, 2 méditations'}</small><div class="spi-dots">${GL.SPI.map(([id, l]) => `<i class="${sp[id] ? 'on' : ''}" title="${l}"></i>`).join('')}</div></button>`; })()}</div>`;
 }
-const KIND = { rdv: 'RDV', event: 'Event', task: 'Tâche', sport: 'Sport' };
+const KIND = { rdv: 'RDV', event: 'Event', task: 'Tâche', sport: 'Sport', hair: 'Cheveux' };
 function itRow(i) { return `<div class="it k-${i.k} ${i.done ? 'done' : ''}" data-a="${i.a}" ${i.id ? `data-id="${i.id}"` : ''}><span class="tm">${i.t || '—'}</span><span class="grow">${esc(i.l)}${i.end ? ` <span class="sm" style="opacity:.7">→ ${i.end}</span>` : ''}</span><span class="kd">${KIND[i.k]}</span></div>`; }
 function planItems(d) {
   const ev = S.events.filter(e => e.date === d).map(e => ({ k: e.kind || 'rdv', t: e.start || '', l: e.title, a: 'evOpen', id: e.id, end: e.end }));
   const ts = S.tasks.filter(t => t.due === d && t.time && !t.parent).map(t => ({ k: 'task', t: t.time, l: t.title, a: 'tOpen', id: t.id, done: t.done }));
   const s = sessionFor(d), sp = s && !S.events.some(e => e.date === d && e.kind === 'sport') ? [{ k: 'sport', t: S.profile.remSport, l: S.program[s]?.short || 'Séance', a: 'goSeance', done: !!doneWorkout(d) }] : [];
-  return [...ev, ...ts, ...sp].sort((a, b) => (a.t || '99').localeCompare(b.t || '99'));
+  const hr = hairEvents(d, d).map(e => ({ k: 'hair', t: '', l: GL.HAIR.types[e.t].n, a: 'goHair', done: hairDone(d) }));
+  return [...ev, ...ts, ...sp, ...hr].sort((a, b) => (a.t || '99').localeCompare(b.t || '99'));
 }
 function planCard(d) {
   const items = planItems(d), up = S.events.filter(e => e.date > d && e.date <= add(d, 7)).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 3);
@@ -350,7 +351,7 @@ function agGoals() {
 }
 
 /* ================= CORPS ================= */
-V.body = () => head('Corps & assiette') + `<div class="seg"><button class="${ui.bm === 'food' ? '' : 'on'}" data-a="sub" data-k="bm" data-v="sport">Sport</button><button class="${ui.bm === 'food' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="food">Assiette</button></div>` + (ui.bm === 'food' ? foodIn() : '<p class="mut sm" style="margin:0 2px 10px">Recomposition, force, régularité. Pas la balance.</p>' + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]());
+V.body = () => head('Corps & assiette') + `<div class="seg"><button class="${ui.bm === 'food' || ui.bm === 'hair' ? '' : 'on'}" data-a="sub" data-k="bm" data-v="sport">Sport</button><button class="${ui.bm === 'food' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="food">Assiette</button><button class="${ui.bm === 'hair' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="hair">Cheveux</button></div>` + (ui.bm === 'hair' ? hairView() : ui.bm === 'food' ? foodIn() : '<p class="mut sm" style="margin:0 2px 10px">Recomposition, force, régularité. Pas la balance.</p>' + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]());
 const SAFE = `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical : avec ta double scoliose et ton opération de 2021, chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
 function lastFor(name) { for (let i = S.wlog.length - 1; i >= 0; i--) { const e = S.wlog[i].ex.find(x => x.n === name); if (e && e.sets.length) return { date: S.wlog[i].date, sets: e.sets }; } return null; }
 const topReps = r => Math.max(...(String(r).match(/\d+/g) || [0]).map(Number));
@@ -1098,11 +1099,67 @@ F.tripCap = f => { S.profile.tripMonth = +f.cap || 0; save('profile'); toast('No
 F.tnote = f => { tripOf(f.id).notes = f.notes; save('trips'); toast('Notes enregistrées'); };
 C.conv = el => { const o = $('#convOut'); if (o) o.textContent = eur((+el.value || 0) / +el.dataset.r).replace(/\s?€/, ' €'); };
 
+/* ================= CHEVEUX ================= */
+const hairStart = () => S.hair.a || GL.HAIR.start;
+function hairEvents(from, to) {
+  const H = GL.HAIR, out = [];
+  for (let c = hairStart(); c <= to; c = add(c, H.cycle)) for (const [n, t] of H.plan) { const d = add(c, n); if (d >= from && d <= to) out.push({ d, t }); }
+  return out;
+}
+const hairDone = d => !!S.hair['d:' + d];
+const hairStep = (d, i) => !!S.hair['s:' + d + ':' + i];
+/* Le silk press en cours (jusqu'à 11 jours après), sinon le prochain */
+const hairSilk = () => hairEvents(add(T(), -11), add(T(), 140)).find(e => e.t === 'silk')?.d || hairStart();
+function hairSteps(d, t) {
+  return GL.HAIR.steps[t].map(([n, s, m], i) => `<div class="row"><button class="chk ${hairStep(d, i) ? 'on' : ''}" data-a="hairStep" data-d="${d}" data-v="${t}" data-i="${i}" aria-label="Cocher ${esc(n)}"></button><div class="grow"><div class="t ${hairStep(d, i) ? 'done' : ''}">${esc(n)}</div><div class="mut sm">${esc(s)}</div></div><span class="tag">${m}</span></div>`).join('');
+}
+function hairView() {
+  const list = [['plan', 'Planning'], ['silk', 'Silk press'], ['grow', 'Pousse'], ['prod', 'Produits']];
+  return tabs('hair', list) + ({ plan: hPlan, silk: hSilk, grow: hGrow, prod: hProd })[ui.hair || 'plan']();
+}
+function hPlan() {
+  const H = GL.HAIR, w0 = add(mon(T()), 35 * (ui.hw || 0)), end = add(w0, 34), ev = hairEvents(w0, end), by = Object.fromEntries(ev.map(e => [e.d, e]));
+  const nx = hairEvents(add(T(), -4), add(T(), 90)).find(e => !hairDone(e.d) && (e.d >= T() || e.t !== 'silk'));
+  const when = d => d === T() ? 'Aujourd\'hui' : d === add(T(), 1) ? 'Demain' : fD(d, { weekday: 'long', day: 'numeric', month: 'long' });
+  return `${nx ? `<div class="card hnext"><span class="sm" data-cap>${when(nx.d)}</span><h2>${H.types[nx.t].n}</h2><p class="sm">${H.types[nx.t].s}</p><button class="btn rose" data-a="hairOpen" data-d="${nx.d}" data-v="${nx.t}">Voir les étapes</button></div>` : ''}
+  <div class="card"><div class="sec" style="margin:0 0 10px"><button class="ib" data-a="hairNav" data-v="-1" aria-label="Mois précédent">‹</button><h3 style="text-align:center">${dateTag(w0)} au ${dateTag(end)}</h3><button class="ib" data-a="hairNav" data-v="1" aria-label="Mois suivant">›</button></div>
+  <div class="cal hcal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="h">${x}</div>`).join('')}${Array.from({ length: 35 }, (_, i) => { const d = add(w0, i), e = by[d]; return e ? `<button class="h-${e.t} ${d === T() ? 'td' : ''}" data-a="hairOpen" data-d="${d}" data-v="${e.t}" aria-label="${H.types[e.t].n} le ${dateTag(d)}">${hairDone(d) ? '✓' : P(d).getDate()}</button>` : `<span class="${d === T() ? 'td' : ''}">${P(d).getDate()}</span>`; }).join('')}</div></div>
+  <div class="card">${ev.length ? ev.map(e => `<div class="row"><button class="chk ${hairDone(e.d) ? 'on' : ''}" data-a="hairDone" data-d="${e.d}" aria-label="Cocher ${H.types[e.t].n}"></button><div class="grow" data-a="hairOpen" data-d="${e.d}" data-v="${e.t}" style="cursor:pointer"><div class="t ${hairDone(e.d) ? 'done' : ''}"><i class="hdot h-${e.t}"></i>${H.types[e.t].n}</div><div class="mut sm">${H.types[e.t].s}</div></div><span class="tag">${fD(e.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>`).join('') : empty('Rien de prévu sur cette période.')}</div>`;
+}
+function hSilk() {
+  const d = hairSilk(), n = GL.HAIR.steps.silk.length, k0 = GL.HAIR.steps.silk.filter((_, i) => hairStep(d, i)).length;
+  return `<div class="card"><h3>Mon silk press <span class="tag">${dateTag(d)}</span></h3>${bar(k0, n, 'choco')}<p class="mut sm">${k0} / ${n} étapes · environ 4 h avec la pause</p>${hairSteps(d, 'silk')}</div>
+  <div class="card"><h3>Changer la date</h3><input type="date" data-c="hairDate" value="${d}" aria-label="Date du silk press"><p class="mut sm">Tout le planning se décale avec.</p></div>`;
+}
+function hGrow() {
+  const m = Object.entries(S.hair).filter(([x]) => x.startsWith('m:')).map(([x, v]) => ({ d: x.slice(2), v: +v })).filter(x => x.v).sort((a, b) => a.d.localeCompare(b.d));
+  return `<div class="card"><h3>Ma longueur</h3>${m.length > 1 ? line(m.map(x => ({ l: dShort(x.d), v: x.v })), 'cm') : `<p class="mut sm">${m.length ? `Départ : ${m[0].v} cm le ${dateTag(m[0].d)}. Ta courbe apparaît à la prochaine mesure.` : 'Étire toujours la même mèche et mesure-la une fois par mois.'}</p>`}
+  <form data-f="hairLen" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px"><input name="cm" type="number" inputmode="decimal" step="0.5" min="1" max="150" placeholder="Longueur en cm" required aria-label="Longueur en cm"><button class="btn">Noter</button></form></div>
+  <div class="card"><h3>Pour garder ma longueur</h3>${GL.HAIR.grow.map(([a, b]) => `<div class="row"><div class="grow"><div class="t">${esc(a)}</div><div class="mut sm">${esc(b)}</div></div></div>`).join('')}</div>`;
+}
+function hProd() {
+  const buy = GL.HAIR.buy.map((x, i) => `<div class="row"><button class="chk ${S.hair['b:' + i] ? 'on' : ''}" data-a="hairBuy" data-i="${i}" aria-label="Acheté : ${esc(x)}"></button><div class="grow"><div class="t ${S.hair['b:' + i] ? 'done' : ''}">${esc(x)}</div></div></div>`).join('');
+  return `<div class="card" style="background:var(--rose)"><h3>À acheter</h3>${buy}</div><div class="card"><h3>J'ai déjà</h3><div class="chips">${GL.HAIR.have.map(x => `<span class="tag" style="white-space:normal;font-size:13px;padding:6px 12px">${esc(x)}</span>`).join('')}</div></div>`;
+}
+F.hairLen = f => { S.hair['m:' + T()] = +f.cm; save('hair'); toast('Longueur notée'); };
+C.hairDate = el => { if (!el.value) return; S.hair.a = el.value; save('hair'); toast('Planning décalé'); R(); };
+
 /* ================= ACTIONS ================= */
 const go = (tab, patch = {}) => { if (tab === 'food') { tab = 'body'; patch.bm = 'food'; } else if (tab === 'body' && patch.body) patch.bm = 'sport'; Object.assign(ui, patch); ui.tab = tab; R(false); scrollTo(0, 0); };
 Object.assign(A, {
   nav: d => go(d.v, d.v === 'more' ? { more: 'menu' } : {}),
   sub: d => { ui[d.k] = d.v; R(); },
+  goHair: () => go('body', { bm: 'hair', hair: 'plan', hw: 0 }),
+  hairNav: d => { ui.hw = Math.max(0, (ui.hw || 0) + +d.v); R(); },
+  hairDone: d => { S.hair['d:' + d.d] = hairDone(d.d) ? 0 : 1; save('hair'); R(); },
+  hairOpen: d => { if (d.v === 'silk' && d.d === hairSilk()) { closeSheet(); return go('body', { bm: 'hair', hair: 'silk' }); } sheet(() => `<h2>${GL.HAIR.types[d.v].n}</h2><p class="mut" data-cap>${fD(d.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>${hairSteps(d.d, d.v)}<div class="acts"><button class="btn" data-a="closeSheet">Fermer</button></div>`); },
+  hairStep: d => {
+    const key = 's:' + d.d + ':' + d.i; S.hair[key] = S.hair[key] ? 0 : 1;
+    const all = GL.HAIR.steps[d.v].every((_, i) => hairStep(d.d, i));
+    if (all && !hairDone(d.d)) toast('C\'est fait. Tes cheveux te disent merci.');
+    S.hair['d:' + d.d] = all ? 1 : 0; save('hair'); R();
+  },
+  hairBuy: d => { S.hair['b:' + d.i] = S.hair['b:' + d.i] ? 0 : 1; save('hair'); R(); },
   closeSheet: () => closeSheet(),
   organize: () => organizeSheet(),
   prioEdit: () => flowStart('day', 'prios'),
