@@ -53,7 +53,7 @@ V.today = () => {
   <div class="prog">${ring(pc)}<div class="grow"><b>${p.done} / ${p.total}</b> <span class="sm">faits aujourd'hui</span>
   <div class="chips" style="margin-top:10px"><button class="btn sm" data-a="organize">${dayDone(d) ? 'Ajouter à ma journée' : 'Raconte-moi ta journée'}</button>
   <button class="btn sm ${x.light ? 'noir' : 'ghost'}" data-a="light">${x.light ? 'Allégée ✓' : 'Journée allégée'}</button></div></div></div></section>
-  ${bridgeCard()}${affirmCard(idx)}
+  ${bridgeCard()}${sixCard()}${affirmCard(idx)}
   ${nudge()}
   ${recap ? `<button class="card" data-a="goBilan" data-v="${recap[2]}" data-d="${recap[3]}" style="width:100%;border:0;text-align:left;cursor:pointer;background:var(--choco);color:var(--bg)"><h3 style="color:var(--bg);margin-bottom:4px">${recap[0]}</h3><span class="sm">${recap[1]} Touche pour le voir.</span></button>` : ''}
   ${priosCard(d, x)}${tiles(d, x)}${planCard(d)}`;
@@ -463,10 +463,11 @@ function fShop() {
 }
 
 /* ================= PLUS ================= */
-const MORE = [['budget', 'Budget & épargne', 'Enveloppes, camemberts, dépenses'], ['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
+const MORE = [['six', 'Objectifs 6 mois', 'Mes 4 grands objectifs'], ['budget', 'Budget & épargne', 'Enveloppes, camemberts, dépenses'], ['habits', 'Habitudes', 'Jour, semaine, mois'], ['journal', 'Journal', 'Humeur, victoires, gratitude'], ['goals', 'Objectifs long terme', 'Vision 1 an, 5 ans'],
 ['ideas', 'Idées & inspirations', 'Tout noter, vite'], ['care', 'Self-care', 'Rituels pour toi'], ['vision', 'Tableau de vision', 'Ce que tu construis'],
 ['notif', 'Rappels & notifications', 'Ce qui marche vraiment'], ['settings', 'Réglages & sauvegarde', 'Profil, cibles, export']];
 V.more = () => {
+  if (ui.more === 'six') { ui.tab = 'six'; ui.six = ''; return V.six(); }
   if (ui.more === 'menu') return head('Plus') + `<div class="grid2">${MORE.map(([v, t, d], i) => `<button class="card" data-a="goMore" data-v="${v}" style="text-align:left;border:0;cursor:pointer;margin:0;${i === 0 ? 'background:var(--rose)' : i === 1 ? 'background:var(--choco);color:var(--bg)' : ''}"><h3 style="${i === 1 ? 'color:var(--bg)' : ''}">${t}</h3><span class="sm" style="opacity:.75">${d}</span></button>`).join('')}</div>`;
   const it = MORE.find(m => m[0] === ui.more);
   return `<button class="ib" style="margin-top:12px" data-a="goMore" data-v="menu">‹ Plus</button>` + head(it[1]) + M[ui.more]();
@@ -474,16 +475,76 @@ V.more = () => {
 const M = {};
 V.chemin = () => head('Mon chemin') + M.chemin();
 /* ===== Mon chemin : une page calme, en onglets, pour ne pas surcharger ===== */
-const lockCard = () => `<form data-f="cheminOpen" class="card" style="background:var(--rose)"><h3>Ouvrir mon chemin complet</h3><p class="sm" style="margin:4px 0 10px">Ton thème, ton Human Design et tes Gene Keys sont protégés. Colle ton code personnel, une seule fois.</p><input name="code" placeholder="XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-label="Code personnel"><button class="btn wide" style="margin-top:10px">Ouvrir</button></form>`;
-async function openChemin(code) {
-  try {
-    const r = await fetch('./chemin.enc.json', { cache: 'no-store' }); if (!r.ok) throw new Error('net');
-    const e = await r.json(), raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('glowup-chemin:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')));
-    const k2 = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-    const txt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(e.iv) }, k2, b64u(e.ct));
-    S.chemin = JSON.parse(new TextDecoder().decode(txt)); save('chemin'); R(); toast('Ton chemin est ouvert.');
-  } catch (e) { toast(e.name === 'OperationError' ? 'Code incorrect. Copie-le en entier.' : 'Connexion impossible, réessaie avec du réseau.'); }
+const lockCard = () => `<form data-f="cheminOpen" class="card" style="background:var(--rose)"><h3>Ouvrir mon espace privé</h3><p class="sm" style="margin:4px 0 10px">Tes objectifs, ton thème, ton Human Design et tes Gene Keys sont protégés. Colle ton code personnel, une seule fois.</p><input name="code" placeholder="XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-label="Code personnel"><button class="btn wide" style="margin-top:10px">Ouvrir</button></form>`;
+/* Ouvre un fichier chiffré avec le code personnel */
+async function openPack(file, code) {
+  const r = await fetch('./' + file, { cache: 'no-cache' }); if (!r.ok) throw new Error('net');
+  const e = await r.json(), raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('glowup-chemin:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')));
+  const k2 = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(e.iv) }, k2, b64u(e.ct))));
 }
+/* Le code est gardé dans S.chemin (appareil + synchro chiffrée) : on ne le demande qu'une fois */
+async function openChemin(code) {
+  try { S.chemin = { ...await openPack('chemin.enc.json', code), k: code.trim() }; save('chemin'); sixData = null; R(); toast('C\'est ouvert. Tout est à toi.'); }
+  catch (e) { toast(e.name === 'OperationError' ? 'Code incorrect. Copie-le en entier.' : 'Connexion impossible, réessaie avec du réseau.'); }
+}
+
+/* ================= OBJECTIFS 6 MOIS ================= */
+let sixData = null, sixErr = false, sixBusy = false;
+async function loadSix() {
+  if (sixData || sixBusy || !S.chemin?.k) return; sixBusy = true;
+  try { sixData = await openPack('six.enc.json', S.chemin.k); sixErr = false; } catch (e) { sixErr = true; }
+  sixBusy = false; if (ui.tab === 'six' || ui.tab === 'today') R();
+}
+const sixLog = id => Object.entries(S.six).filter(([x]) => x.startsWith('l:' + id + ':')).map(([x, n]) => ({ d: x.slice(3 + id.length), v: +n })).sort((a, b) => a.d.localeCompare(b.d));
+const sixSess = () => S.wlog.filter(w => w.date >= sixData.start).length;
+const hairLens = () => Object.entries(S.hair).filter(([x]) => x.startsWith('m:')).map(([x, n]) => ({ d: x.slice(2), v: +n })).sort((a, b) => a.d.localeCompare(b.d));
+const nf = n => (+n || 0).toLocaleString('fr-FR');
+function sixProg(g) {
+  if (g.id === 'hair') { const ev = hairEvents(sixData.start, sixData.end), n = ev.filter(e => hairDone(e.d)).length; return [n, ev.length, `${n} / ${ev.length} soins`]; }
+  if (g.id === 'body') { const n = sixSess(); return [n, g.goal, `${n} / ${g.goal} séances`]; }
+  const l = sixLog(g.id).at(-1); return [l ? l.v : 0, g.goal, l ? `${nf(l.v)} / ${nf(g.goal)}` : 'À noter'];
+}
+const sixPic = id => `data:image/jpeg;base64,${sixData.pics[id]}`;
+const sixLeft = () => Math.max(0, Math.round((P(sixData.end) - P(T())) / 864e5));
+V.six = () => {
+  if (!S.chemin?.k) return head('Objectifs 6 mois') + lockCard();
+  if (!sixData) { loadSix(); return head('Objectifs 6 mois') + `<div class="card">${sixErr ? empty('Impossible de charger tes objectifs. Vérifie ta connexion.', 'sixRetry', 'Réessayer') : '<p class="mut" style="text-align:center">Je prépare tes objectifs…</p>'}</div>`; }
+  const g = sixData.goals.find(x => x.id === ui.six);
+  if (g) return sixView(g);
+  return head('Objectifs 6 mois', `Jusqu'au ${fD(sixData.end, { day: 'numeric', month: 'long', year: 'numeric' })} · encore ${sixLeft()} jours`)
+    + `<div class="six">${sixData.goals.map(x => { const [n, t, l] = sixProg(x); return `<button data-a="sixOpen" data-v="${x.id}"><img src="${sixPic(x.id)}" alt=""><b>${esc(x.t)}</b><span>${l}</span><i style="width:${Math.min(100, pct(n, t))}%"></i></button>`; }).join('')}</div>`;
+};
+function sixView(g) {
+  const [n, t, l] = sixProg(g), lg = g.id === 'hair' ? hairLens() : sixLog(g.id);
+  const form = g.ask ? `<form data-f="sixLog" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px"><input type="hidden" name="id" value="${g.id}"><input name="v" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(g.ask)}" required aria-label="${esc(g.ask)}"><button class="btn">Noter</button></form>` : '';
+  return `<div class="six1"><img src="${sixPic(g.id)}" alt=""><button class="ib" data-a="sixOpen" data-v="">‹ Mes 4 objectifs</button><h1>${esc(g.t)}</h1></div>
+  <div class="card"><h3>Où j'en suis <span class="tag">${l}</span></h3>${bar(n, t, 'choco')}<p class="sm" style="margin-top:12px">${esc(g.why)}</p>
+  ${lg.length > 1 ? line(lg.map(x => ({ l: dShort(x.d), v: x.v })), g.unit) : lg.length ? `<p class="mut sm">Départ : ${nf(lg[0].v)} ${g.unit} (${dateTag(lg[0].d)})</p>` : ''}${form}
+  ${g.id === 'body' ? '<div class="acts"><button class="btn" data-a="goSeance">Ma séance</button><button class="btn ghost" data-a="goBodyProg">Mes mesures</button></div>' : ''}
+  ${g.id === 'hair' ? '<div class="acts"><button class="btn" data-a="goHairSilk">Guide silk press</button><button class="btn ghost" data-a="goHair">Planning</button></div>' : ''}</div>
+  ${g.id === 'hair' ? sixHair() : sixMonths(g)}${g.foot ? `<p class="mut sm" style="margin:0 4px 16px">${esc(g.foot)}</p>` : ''}`;
+}
+function sixMonths(g) {
+  const cur = Math.max(0, (P(T()).getFullYear() - 2027) * 12 + P(T()).getMonth());
+  return g.months.map((m, i) => { const dn = m.a.filter((_, j) => S.six[`c:${g.id}:${i}:${j}`]).length; return `<details class="card" ${i === cur ? 'open' : ''}><summary><b>${m.m}</b> <span class="tag" style="float:right">${dn}/${m.a.length}</span><br><span class="mut sm">${esc(m.p)}</span></summary>${m.a.map((x, j) => { const key = `c:${g.id}:${i}:${j}`; return `<div class="row"><button class="chk ${S.six[key] ? 'on' : ''}" data-a="sixChk" data-v="${key}" aria-label="Cocher ${esc(x)}"></button><div class="grow"><div class="t ${S.six[key] ? 'done' : ''}">${esc(x)}</div></div></div>`; }).join('')}</details>`; }).join('');
+}
+/* Cheveux : mois par mois, semaine par semaine */
+function sixHair() {
+  const H = GL.HAIR, by = {};
+  for (let w = mon(sixData.start); w <= sixData.end; w = add(w, 7)) (by[mk(w)] = by[mk(w)] || []).push(w);
+  const now = mk(mon(T()));
+  return Object.entries(by).map(([m, ws]) => {
+    const all = hairEvents(ws[0], add(ws.at(-1), 6)), c = t => all.filter(e => e.t === t).length;
+    const sumr = [['silk', 'silk press'], ['oil', 'grand soin'], ['wash', 'lavage']].map(([t, l]) => c(t) ? `${c(t)} ${l}${c(t) > 1 && t !== 'silk' ? (t === 'oil' ? 's' : 's') : ''}`.replace('grand soins', 'grands soins') : '').filter(Boolean).join(' · ');
+    return `<details class="card" ${m === now ? 'open' : ''}><summary><b data-cap>${fD(m + '-01', { month: 'long', year: 'numeric' })}</b><br><span class="mut sm">${sumr || 'Bonnet satin et repos'}</span></summary>
+    ${ws.map(w => { const ev = hairEvents(w, add(w, 6)); return `<p class="mut sm" style="margin:14px 0 0;font-weight:600">Semaine du ${dateTag(w)} au ${dateTag(add(w, 6))}</p>${ev.length ? ev.map(e => `<div class="row" style="border:0;padding:6px 0"><button class="chk ${hairDone(e.d) ? 'on' : ''}" data-a="hairDone" data-d="${e.d}" aria-label="Cocher ${H.types[e.t].n}"></button><div class="grow" data-a="hairOpen" data-d="${e.d}" data-v="${e.t}" style="cursor:pointer"><div class="t ${hairDone(e.d) ? 'done' : ''}"><i class="hdot h-${e.t}"></i>${H.types[e.t].n}</div><div class="mut sm">${H.types[e.t].s}</div></div><span class="tag">${fD(e.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>`).join('') : '<p class="sm" style="margin:4px 0 0">Pas de lavage : bonnet satin le soir.</p>'}`; }).join('')}</details>`;
+  }).join('');
+}
+const sixCard = () => {
+  if (S.chemin?.k && !sixData) loadSix();
+  return `<button class="six0" data-a="goSix">${sixData ? sixData.goals.map(g => `<img src="${sixPic(g.id)}" alt="">`).join('') : ''}<b>Objectifs 6 mois</b><span>${sixData ? 'Encore ' + sixLeft() + ' jours ›' : 'Ouvrir ›'}</span></button>`;
+};
 M.chemin = () => {
   ui.ch = ui.ch || 'aff';
   const t = tabs('ch', [['aff', 'Affirmations'], ['pri', 'Prière'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
@@ -1152,6 +1213,7 @@ function hProd() {
   const buy = GL.HAIR.buy.map((x, i) => `<div class="row"><button class="chk ${S.hair['b:' + i] ? 'on' : ''}" data-a="hairBuy" data-i="${i}" aria-label="Acheté : ${esc(x)}"></button><div class="grow"><div class="t ${S.hair['b:' + i] ? 'done' : ''}">${esc(x)}</div></div></div>`).join('');
   return `<div class="card" style="background:var(--rose)"><h3>À acheter</h3>${buy}</div><div class="card"><h3>J'ai déjà</h3><div class="chips">${GL.HAIR.have.map(x => `<span class="tag" style="white-space:normal;font-size:13px;padding:6px 12px">${esc(x)}</span>`).join('')}</div></div>`;
 }
+F.sixLog = f => { if (f.id === 'hair') { S.hair['m:' + T()] = +f.v; save('hair'); } else { S.six['l:' + f.id + ':' + T()] = +f.v; save('six'); } toast('Noté'); };
 F.cheminOpen = f => { openChemin(f.code); return false; };
 F.hairLen = f => { S.hair['m:' + T()] = +f.cm; save('hair'); toast('Longueur notée'); };
 C.hairDate = el => { if (!el.value) return; S.hair.a = el.value; save('hair'); toast('Planning décalé'); R(); };
@@ -1161,9 +1223,14 @@ const go = (tab, patch = {}) => { if (tab === 'food') { tab = 'body'; patch.bm =
 Object.assign(A, {
   nav: d => go(d.v, d.v === 'more' ? { more: 'menu' } : {}),
   sub: d => { ui[d.k] = d.v; R(); },
+  goSix: () => go('six', { six: '' }),
+  sixOpen: d => go('six', { six: d.v }),
+  sixRetry: () => { sixErr = false; R(); },
+  sixChk: d => { S.six[d.v] = S.six[d.v] ? 0 : 1; save('six'); const o = [...document.querySelectorAll('details')].map(x => x.open); R(); document.querySelectorAll('details').forEach((x, i) => x.open = o[i]); },
+  goHairSilk: () => go('body', { bm: 'hair', hair: 'silk' }),
   goHair: () => go('body', { bm: 'hair', hair: 'plan', hw: 0 }),
   hairNav: d => { ui.hw = Math.max(0, (ui.hw || 0) + +d.v); R(); },
-  hairDone: d => { S.hair['d:' + d.d] = hairDone(d.d) ? 0 : 1; save('hair'); R(); },
+  hairDone: d => { S.hair['d:' + d.d] = hairDone(d.d) ? 0 : 1; save('hair'); const o = [...document.querySelectorAll('details')].map(x => x.open); R(); document.querySelectorAll('details').forEach((x, i) => x.open = o[i]); },
   hairOpen: d => { if (d.v === 'silk' && d.d === hairSilk()) { closeSheet(); return go('body', { bm: 'hair', hair: 'silk' }); } sheet(() => `<h2>${GL.HAIR.types[d.v].n}</h2><p class="mut" data-cap>${fD(d.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>${hairSteps(d.d, d.v)}<div class="acts"><button class="btn" data-a="closeSheet">Fermer</button></div>`); },
   hairStep: d => {
     const key = 's:' + d.d + ':' + d.i; S.hair[key] = S.hair[key] ? 0 : 1;

@@ -205,3 +205,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cal.hcal .h-silk,.hdot.h-silk{background:var(--choco);color:var(--bg)}.cal.hcal .h-oil,.hdot.h-oil{background:var(--rose2);color:var(--noir)}.cal.hcal .h-wash,.hdot.h-wash{background:var(--sable);color:var(--choco)}
 .hdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
 .it.k-hair{background:var(--rose);border-color:transparent}
+
+/* Objectifs 6 mois */
+.six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.six button{position:relative;aspect-ratio:1;border:0;border-radius:24px;overflow:hidden;background:#120b0c;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;cursor:pointer;box-shadow:var(--sh)}
+.six img,.six0 img,.six1 img{filter:brightness(.32)}
+.six img,.six1 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.six b{position:relative;font:600 25px/1.05 var(--serif)}.six span{position:relative;font-size:13px;margin-top:6px}
+.six i{position:absolute;left:0;bottom:0;height:5px;background:#fff}
+.six0{position:relative;width:100%;height:104px;border:0;border-radius:22px;overflow:hidden;background:#120b0c;color:#fff;margin:0 0 14px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;box-shadow:var(--sh)}
+.six0 img{position:absolute;top:0;width:25%;height:100%;object-fit:cover;object-position:50% 25%;left:0}.six0 img:nth-of-type(2){left:25%}.six0 img:nth-of-type(3){left:50%}.six0 img:nth-of-type(4){left:75%}
+.six0 b,.six0 span{position:relative}.six0 b{font:600 26px/1 var(--serif)}.six0 span{font-size:13px}
+.six1{position:relative;height:300px;margin:-12px -16px 16px;border-radius:0 0 30px 30px;overflow:hidden;background:#120b0c;color:#fff;padding:16px 20px 22px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.six1 h1{position:relative;color:#fff}.six1 .ib{position:relative;background:rgb(255 255 255/.18);color:#fff}
+.six button::after,.six1::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgb(0 0 0/.72))}
+.six b,.six span,.six i,.six1 h1,.six1 .ib{z-index:1}

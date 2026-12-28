@@ -12,6 +12,7 @@ Hébergée sur GitHub Pages, installable sur l'écran d'accueil de l'iPhone, uti
 | `data.js` | recettes, programme sportif, habitudes, messages : **modifiable** |
 | `data.js` → `GL.HAIR` | planning et guide Cheveux (Corps → Cheveux) |
 | `chemin.enc.json` | thème natal, Human Design, Gene Keys : **chiffré**, s'ouvre avec le code personnel |
+| `six.enc.json` | Objectifs 6 mois (textes et photos) : **chiffré**, même code personnel |
 | `core.js` | stockage, Pomodoro, rappels, export Calendrier |
 | `views.js` | tous les écrans et actions |
 | `push.js` / `push-config.js` | notifications push (clés publiques seulement) |
