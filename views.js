@@ -352,13 +352,13 @@ function agGoals() {
 
 /* ================= CORPS ================= */
 V.body = () => head('Corps & assiette') + `<div class="seg"><button class="${ui.bm === 'food' || ui.bm === 'hair' ? '' : 'on'}" data-a="sub" data-k="bm" data-v="sport">Sport</button><button class="${ui.bm === 'food' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="food">Assiette</button><button class="${ui.bm === 'hair' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="hair">Cheveux</button></div>` + (ui.bm === 'hair' ? hairView() : ui.bm === 'food' ? foodIn() : '<p class="mut sm" style="margin:0 2px 10px">Recomposition, force, régularité. Pas la balance.</p>' + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]());
-const SAFE = `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical : chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
+const SAFE = () => `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical. ${esc((S.chemin || {}).safe || '')} Chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
 function lastFor(name) { for (let i = S.wlog.length - 1; i >= 0; i--) { const e = S.wlog[i].ex.find(x => x.n === name); if (e && e.sets.length) return { date: S.wlog[i].date, sets: e.sets }; } return null; }
 const topReps = r => Math.max(...(String(r).match(/\d+/g) || [0]).map(Number));
 function bSeance() {
   if (S.live) return liveView();
   const d = T(), s = sessionFor(d), last = S.wlog.at(-1);
-  return `${SAFE}<div class="card"><h3>Aujourd'hui</h3>${doneWorkout(d) ? '<p>Séance déjà faite aujourd\'hui. Récupère bien.</p>' : s ? `<p><b>${esc(S.program[s].name)}</b></p><div class="acts"><button class="btn" data-a="startW" data-v="${s}">Démarrer</button></div>` : '<p class="mut">Jour de récupération prévu. Tu peux quand même lancer une séance ci-dessous.</p>'}</div>
+  return `${SAFE()}<div class="card"><h3>Aujourd'hui</h3>${doneWorkout(d) ? '<p>Séance déjà faite aujourd\'hui. Récupère bien.</p>' : s ? `<p><b>${esc(S.program[s].name)}</b></p><div class="acts"><button class="btn" data-a="startW" data-v="${s}">Démarrer</button></div>` : '<p class="mut">Jour de récupération prévu. Tu peux quand même lancer une séance ci-dessous.</p>'}</div>
   <div class="sec"><h3>Lancer une séance</h3></div>${Object.entries(S.program).map(([key, p]) => `<div class="card"><div class="row" style="border:0;padding:0"><div class="grow"><div class="t">${esc(p.name)}</div><div class="mut sm">${p.ex.length} exercices · ${p.ex.filter(e => e.ok).length} validés kiné/coach</div></div><button class="btn sm" data-a="startW" data-v="${key}">Go</button></div></div>`).join('')}
   ${last ? `<p class="mut sm">Dernière séance : ${esc(S.program[last.day]?.short || '')} le ${dateTag(last.date)}.</p>` : ''}`;
 }
@@ -381,7 +381,7 @@ function liveView() {
 }
 function bProg() {
   const WD = [1, 2, 3, 4, 5, 6, 0];
-  return `${SAFE}<div class="card"><h3>Ma semaine type</h3>${WD.map(wd => `<div class="row"><div class="grow" data-cap>${new Date(2024, 0, wd === 0 ? 7 : wd).toLocaleDateString('fr-FR', { weekday: 'long' })}</div><select style="width:auto" data-c="sched" data-wd="${wd}" aria-label="Séance">${opt([['', 'Repos'], ...Object.entries(S.program).map(([k2, p]) => [k2, p.short])], S.schedule[wd])}</select></div>`).join('')}
+  return `${SAFE()}<div class="card"><h3>Ma semaine type</h3>${WD.map(wd => `<div class="row"><div class="grow" data-cap>${new Date(2024, 0, wd === 0 ? 7 : wd).toLocaleDateString('fr-FR', { weekday: 'long' })}</div><select style="width:auto" data-c="sched" data-wd="${wd}" aria-label="Séance">${opt([['', 'Repos'], ...Object.entries(S.program).map(([k2, p]) => [k2, p.short])], S.schedule[wd])}</select></div>`).join('')}
   <p class="mut sm">Conseillé : 2 séances bas du corps, 1 séance haut du corps, des jours de repos entre les deux, Pilates facultatif.</p></div>
   ${Object.entries(S.program).map(([key, p]) => `<div class="card"><h3>${esc(p.name)} <button class="ib" data-a="exNew" data-k="${key}">+</button></h3>
   ${p.ex.map((e, i) => `<div class="row"><button class="chk ${e.ok ? 'on' : ''}" data-a="exVal" data-k="${key}" data-i="${i}" aria-label="Validé par ma kiné"></button><div class="grow" data-a="exEdit" data-k="${key}" data-i="${i}" style="cursor:pointer"><div class="t">${esc(e.n)}</div><div class="mut sm">${e.s} × ${esc(e.r)} · repos ${e.rest} s${e.note ? ' · ' + esc(e.note) : ''}</div></div><button class="ib" data-a="exEdit" data-k="${key}" data-i="${i}" aria-label="Modifier">${IC.dots}</button></div>`).join('')}
@@ -417,7 +417,7 @@ function fToday() {
   return `${mealsCard(T())}<div class="card"><h3>Mes repères</h3>
   <p class="sm">Cible protéines : <b>${S.profile.protein} g / jour</b> (modifiable). Repère courant en prise de muscle : environ 1,6 à 2,2 g par kg de poids de corps, réparti sur la journée.</p>
   <p class="sm">Pas de déficit calorique ici : l'objectif est de maintenir ton poids et de construire du muscle. Mange à ta faim, avec des protéines à chaque repas.</p>
-  <p class="sm">Tes compléments : suis les consignes de ton médecin ou pharmacien. L'app te le rappelle seulement si tu l'actives.</p></div>`;
+  <p class="sm">Tes compléments : ${esc((S.chemin || {}).supp || '')} Suis les consignes de ton médecin ou pharmacien. L'app te le rappelle seulement si tu l'actives.</p></div>`;
 }
 function weekProt(d) { return sum(SLOTS.map(([s]) => recipe(day(d).meals?.[s]?.r)?.p || 0)); }
 function fWeek() {
@@ -446,7 +446,7 @@ function fFridge() {
 }
 function fIron() {
   const I = GL.IRON, li = l => l.map(x => `<div class="row"><div class="grow sm">${esc(x)}</div></div>`).join('');
-  return `<div class="info">Informations générales sur l'alimentation. Si un médecin te suit pour le fer, ses consignes passent en premier.</div>
+  return `<div class="info">Informations générales sur l'alimentation. ${esc((S.chemin || {}).iron || 'Si un médecin te suit pour le fer, ses consignes passent en premier.')}</div>
   <div class="card"><h3>Fer de la viande (bien absorbé)</h3>${li(I.heme)}</div><div class="card"><h3>Fer végétal</h3>${li(I.plant)}</div>
   <div class="card" style="background:var(--rose)"><h3>Les bonnes associations</h3>${li(I.boost)}</div><div class="card"><h3>À espacer</h3>${li(I.avoid)}</div>
   <div class="sec"><h3>Recettes riches en fer</h3></div><div class="card">${allRecipes().filter(r => r.fe).map(recRow).join('')}</div>`;
@@ -474,15 +474,26 @@ V.more = () => {
 const M = {};
 V.chemin = () => head('Mon chemin') + M.chemin();
 /* ===== Mon chemin : une page calme, en onglets, pour ne pas surcharger ===== */
+const lockCard = () => `<form data-f="cheminOpen" class="card" style="background:var(--rose)"><h3>Ouvrir mon chemin complet</h3><p class="sm" style="margin:4px 0 10px">Ton thème, ton Human Design et tes Gene Keys sont protégés. Colle ton code personnel, une seule fois.</p><input name="code" placeholder="XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-label="Code personnel"><button class="btn wide" style="margin-top:10px">Ouvrir</button></form>`;
+async function openChemin(code) {
+  try {
+    const r = await fetch('./chemin.enc.json', { cache: 'no-store' }); if (!r.ok) throw new Error('net');
+    const e = await r.json(), raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('glowup-chemin:' + code.toUpperCase().replace(/[^A-Z0-9]/g, '')));
+    const k2 = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const txt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(e.iv) }, k2, b64u(e.ct));
+    S.chemin = JSON.parse(new TextDecoder().decode(txt)); save('chemin'); R(); toast('Ton chemin est ouvert.');
+  } catch (e) { toast(e.name === 'OperationError' ? 'Code incorrect. Copie-le en entier.' : 'Connexion impossible, réessaie avec du réseau.'); }
+}
 M.chemin = () => {
   ui.ch = ui.ch || 'aff';
   const t = tabs('ch', [['aff', 'Affirmations'], ['pri', 'Prière'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
   const kv = (a, b) => `<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0">${esc(b)}</p></div>`;
-  const note = '<p class="mut sm">Calculé à partir de ton thème de naissance. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
+  const note = '<p class="mut sm">' + esc((S.chemin || {}).birth || '') + '. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
   let b = '';
+  if (!S.chemin && ['cap', 'hd', 'gk', 'ciel'].includes(ui.ch)) return t + lockCard();
   if (ui.ch === 'aff') {
-    const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']];
-    b = affirmCard(Math.floor(P(T()) / 864e5)) + fams.map(([f, l]) => `<details class="card"><summary><b>${l}</b> <span class="mut sm">${GL.AFFIRM.filter(a => a[1] === f).length}</span></summary>${GL.AFFIRM.filter(a => a[1] === f).map(a => `<p class="aff-l">${esc(a[0])}</p>`).join('')}</details>`).join('');
+    const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']].filter(([f]) => GL.AFFIRM.some(a => a[1] === f));
+    b = affirmCard(Math.floor(P(T()) / 864e5)) + (S.chemin ? '' : lockCard()) + fams.map(([f, l]) => `<details class="card"><summary><b>${l}</b> <span class="mut sm">${GL.AFFIRM.filter(a => a[1] === f).length}</span></summary>${GL.AFFIRM.filter(a => a[1] === f).map(a => `<p class="aff-l">${esc(a[0])}</p>`).join('')}</details>`).join('');
   } else if (ui.ch === 'pri') {
     b = prayView();
   } else if (ui.ch === 'cap') {
@@ -1141,6 +1152,7 @@ function hProd() {
   const buy = GL.HAIR.buy.map((x, i) => `<div class="row"><button class="chk ${S.hair['b:' + i] ? 'on' : ''}" data-a="hairBuy" data-i="${i}" aria-label="Acheté : ${esc(x)}"></button><div class="grow"><div class="t ${S.hair['b:' + i] ? 'done' : ''}">${esc(x)}</div></div></div>`).join('');
   return `<div class="card" style="background:var(--rose)"><h3>À acheter</h3>${buy}</div><div class="card"><h3>J'ai déjà</h3><div class="chips">${GL.HAIR.have.map(x => `<span class="tag" style="white-space:normal;font-size:13px;padding:6px 12px">${esc(x)}</span>`).join('')}</div></div>`;
 }
+F.cheminOpen = f => { openChemin(f.code); return false; };
 F.hairLen = f => { S.hair['m:' + T()] = +f.cm; save('hair'); toast('Longueur notée'); };
 C.hairDate = el => { if (!el.value) return; S.hair.a = el.value; save('hair'); toast('Planning décalé'); R(); };
 

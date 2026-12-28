@@ -182,7 +182,6 @@ GL.SPLIT = {
 
 /* Affirmations d'entrée. [texte, famille] — familles : pos (positive), spi (spirituelle), ciel (thème astral).
    Ne jamais écrire ici de date, d'heure ou de lieu de naissance : ce code est public. L'astrologie est ici une source d'inspiration, pas une prédiction. */
-GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Saturne en Taureau';
 GL.AFFIRM = [
   ['Je suis en sécurité dans mon corps et dans ma vie. Je peux avancer doucement.', 'pos'],
   ['Je n\'ai pas besoin d\'être parfaite pour être fière de moi aujourd\'hui.', 'pos'],
@@ -207,121 +206,7 @@ GL.AFFIRM = [
   ['Je suis exactement là où je dois être pour grandir.', 'spi'],
   ['Je lâche ce qui me pèse. Je garde ce qui m\'élève.', 'spi'],
   ['Mon calme est ma force. Rien ne presse mon âme.', 'spi'],
-  ['Je reçois cette journée comme un cadeau.', 'spi'],
-  ['Mon intuition est un guide fiable. J\'écoute ce que je ressens. (Soleil en Cancer)', 'ciel'],
-  ['Ma sensibilité est une force : elle me rend juste, profonde et vraie. (Soleil en Cancer)', 'ciel'],
-  ['Je prends soin de moi comme je prends soin de ceux que j\'aime. (Cancer)', 'ciel'],
-  ['Je crée autour de moi un cocon où je me sens bien et en sécurité. (Cancer)', 'ciel'],
-  ['Je protège ce qui compte, et j\'agis avec mon cœur. (Mars en Cancer)', 'ciel'],
-  ['Mes émotions me renseignent, elles ne me dirigent pas. (Mars en Cancer)', 'ciel'],
-  ['Je donne de l\'amour sans m\'oublier en chemin. (Vénus en Cancer)', 'ciel'],
-  ['Je mérite la tendresse que j\'offre aux autres. (Vénus en Cancer)', 'ciel'],
-  ['Mes mots ont du pouvoir : je les choisis avec douceur, pour moi aussi. (Mercure en Cancer)', 'ciel'],
-  ['Mon esprit déborde d\'idées. Aujourd\'hui, j\'en choisis une et je la fais vivre. (Lune en Gémeaux)', 'ciel'],
-  ['Ma curiosité est un cadeau. J\'apprends, je partage, je m\'émerveille. (Lune en Gémeaux)', 'ciel'],
-  ['Je m\'autorise à changer d\'avis. Rester légère me fait du bien. (Lune en Gémeaux)', 'ciel'],
-  ['Je bâtis lentement et solidement. Ce que je construis dure. (Saturne en Taureau)', 'ciel'],
-  ['La patience est ma superpuissance. Chaque jour ajoute une pierre. (Saturne en Taureau)', 'ciel'],
-  ['Mon corps est mon allié : je l\'écoute, je le nourris, je le renforce. (Saturne en Taureau)', 'ciel'],
-  ['Je suis l\'eau qui s\'adapte et qui creuse la roche avec le temps. (Cancer, signe d\'eau)', 'ciel'],
-  ['Comme la lune, j\'ai mes cycles. Ralentir fait aussi partie de mon chemin. (Cancer, signe de la Lune)', 'ciel'],
-  ['Comme la nouvelle lune, je recommence : chaque nouveau départ m\'appartient.', 'ciel']
-];
-
-/* ===== Mon chemin : thème natal et Human Design.
-   Inspiration et connaissance de soi, pas une prédiction ni un avis médical. ===== */
-GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Ascendant Balance';
-GL.AFFIRM.push(
-  ['Je crée de l\'harmonie autour de moi sans me perdre moi-même. (Ascendant Balance)', 'ciel'],
-  ['Ma douceur et mon sens de la beauté ouvrent des portes. (Ascendant Balance)', 'ciel'],
-  ['Je peux peser le pour et le contre, puis choisir. Je n\'ai pas besoin de plaire à tout le monde. (Ascendant Balance)', 'ciel'],
-  ['Ma vocation passe par le cœur : je bâtis quelque chose qui prend soin des autres. (Milieu du Ciel en Cancer)', 'ciel'],
-  ['J\'attends que la vie me parle, puis je fonce. Mon énergie sait. (Manifesting Generator)', 'hd'],
-  ['Mon ventre dit oui ou non avant ma tête. Je l\'écoute. (Autorité sacrale)', 'hd'],
-  ['J\'ai le droit de sauter des étapes et d\'aimer plusieurs choses à la fois. (Manifesting Generator)', 'hd'],
-  ['Mes essais et mes erreurs sont ma sagesse en construction. (Profil 6/2)', 'hd'],
-  ['Je m\'accorde du temps seule : c\'est là que mes talents mûrissent. (Profil 6/2)', 'hd'],
-  ['Les émotions des autres ne sont pas les miennes. Je les laisse passer. (Plexus solaire ouvert)', 'hd'],
-  ['Je n\'ai pas à savoir qui je suis pour toujours. Je suis libre d\'évoluer. (Centre G ouvert)', 'hd'],
-  ['Je transforme la pression en calme. Je fais une chose à la fois. (Gene Key 52 : de la Tension à la Retenue)', 'hd'],
-  ['Ma joie de vivre est mon carburant. J\'améliore les choses par plaisir. (Gene Key 58 : la Vitalité)', 'hd'],
-  ['Je prends ma place avec autorité et bienveillance. (Gene Key 21 : l\'Autorité)', 'hd'],
-  ['J\'ai déjà en moi les ressources dont j\'ai besoin. (Gene Key 48 : l\'Ingéniosité)', 'hd'],
-  ['Je donne avec générosité et je sais aussi recevoir. (Gene Key 27 : l\'Altruisme)', 'hd']
-);
-
-GL.SKY = [
-  ['Soleil', 'Cancer', 'Ton cœur : intuition, sensibilité, besoin de sécurité et de prendre soin.'],
-  ['Lune', 'Gémeaux', 'Tes émotions passent par les mots et les idées : parler, écrire, apprendre t\'apaise.'],
-  ['Ascendant', 'Balance', 'Ce qu\'on voit de toi : élégance, diplomatie, goût de l\'harmonie et du beau.'],
-  ['Milieu du Ciel', 'Cancer', 'Ta voie publique : créer quelque chose de chaleureux, qui nourrit et protège.'],
-  ['Mercure', 'Cancer', 'Ta pensée est intuitive et a de la mémoire. Tu parles avec le cœur.'],
-  ['Vénus', 'Cancer', 'En amour et en amitié : loyauté, tendresse, besoin d\'un lien sûr.'],
-  ['Mars', 'Cancer', 'Ton énergie d\'action se réveille pour protéger ce que tu aimes.'],
-  ['Jupiter', 'Gémeaux', 'Ta chance grandit en apprenant, en communiquant, en reliant les gens.'],
-  ['Saturne', 'Taureau', 'Ta leçon : la patience. Construire lentement, solidement, avec ton corps.'],
-  ['Nœud Nord', 'Cancer', 'Ta direction d\'évolution : la douceur, le foyer intérieur, oser ressentir.']
-];
-
-GL.HD = {
-  type: ['Manifesting Generator', 'Une énergie puissante et rapide, faite pour les projets qui te passionnent. Tu peux mener plusieurs choses à la fois et sauter des étapes.'],
-  strategy: ['Répondre, puis informer', 'Au lieu de forcer, laisse la vie te présenter des options (un message, une proposition, une idée qui passe) et observe ta réponse intérieure. Quand c\'est oui, préviens les personnes concernées avant de foncer : ça t\'évite les résistances.'],
-  signature: ['Satisfaction et paix', 'Le signe que tu es alignée.'],
-  notself: ['Frustration et colère', 'Le signe que tu as dit oui avec ta tête, ou que tu as forcé. Pas un échec : un signal.'],
-  authority: ['Autorité sacrale', 'Ta bonne décision est une réponse du ventre, immédiate : un « hmm-hmm » d\'élan ou un « un-un » de fermeture. Pose-toi des questions fermées (« Est-ce que j\'ai envie de… ? ») et fais confiance à la première sensation, pas au raisonnement qui suit.'],
-  profile: ['Profil 6/2 : modèle et ermite', 'Ligne 6 : ta vie suit trois saisons. Jusqu\'à environ 30 ans, tu expérimentes, tu tombes, tu apprends (c\'est normal et précieux). Vers 30-50 ans, tu prends de la hauteur et observes. Après, tu deviens un modèle par ton exemple. Ligne 2 : tu as des talents naturels qui mûrissent dans la solitude, et les autres viennent te chercher. Protège tes temps seule.'],
-  defined: [['Sacral', 'Énergie de travail et de vie, durable quand tu aimes ce que tu fais.'], ['Racine', 'Une pression pour avancer : bien canalisée, c\'est de la concentration.'], ['Ego / Cœur', 'Volonté, sens de la valeur et des ressources.'], ['Gorge', 'Tu sais te faire entendre et concrétiser.'], ['Tête et Ajna', 'Un mental inspiré, qui cherche à comprendre et trouve des idées neuves.']],
-  open: [['Centre G (identité, direction)', 'Tu n\'as pas besoin de « te trouver » une fois pour toutes. Les bons lieux et les bonnes personnes te donnent la direction : choisis bien ton environnement.'], ['Plexus solaire (émotions)', 'Tu captes et amplifies les émotions des autres. Demande-toi : « Est-ce à moi ? » Évite de décider pour fuir un conflit ou un malaise.'], ['Rate (intuition du corps, peurs)', 'Tu peux garder trop longtemps ce qui ne te fait pas du bien (relations, habitudes). Ose lâcher.']],
-  channels: [['9-52 · Concentration', 'La capacité de te poser et de te focaliser longtemps sur ce qui compte.'], ['21-45 · Argent (le matérialiste)', 'Un talent pour gérer, diriger, faire fructifier des ressources : très « entrepreneuse ».'], ['24-61 · Conscience (le penseur)', 'Un mental qui reçoit des intuitions et les transforme en compréhension.']],
-  def: ['Définition triple', 'Trois zones d\'énergie séparées : tu as besoin de variété (lieux, personnes, activités) pour te sentir entière. Change d\'environnement quand tu bloques.'],
-  vars: [['Environnement', 'Marchés', 'Tu t\'épanouis dans les lieux d\'échange et de mouvement : cafés, marchés, espaces où les gens vont et viennent.'],
-    ['Motivation', 'Désir', 'Ce qui te met en mouvement, c\'est l\'envie profonde. Suis ce qui te fait vraiment envie.'],
-    ['Cognition', 'Vision intérieure', 'Tu comprends par images et intuitions intérieures. Prends le temps de visualiser.'],
-    ['Digestion', 'Ambiance bourdonnante', 'Tu manges et assimiles mieux dans une ambiance vivante, avec du bruit autour, plutôt que dans le silence total.'],
-    ['Perspective', 'Survie', 'Tu repères vite ce qui est utile, essentiel, ce qui tient vraiment debout.'],
-    ['Sens', 'Jugement', 'Ton regard évalue avec justesse. Tourne-le vers les choses, pas contre toi.']],
-  cross: ['Croix d\'angle gauche des Exigences (52/58 | 21/48)', 'Une vie tournée vers la qualité et l\'exigence au service des autres.']
-};
-
-/* Gene Keys : [sphère, clé.ligne, ombre, don, siddhi, à quoi sert cette sphère, question simple, exemple] */
-GL.GK = [
-  ['Œuvre de vie', '52.6', 'Stress', 'Retenue', 'Immobilité', 'Ce que tu es venue apporter au monde : ton travail, ce que tu crées.', 'Quand est-ce que je me presse alors que rien ne presse vraiment ? Qu\'est-ce qui changerait si j\'attendais un peu ?', 'Je réponds aux messages tout de suite, je veux tout finir aujourd\'hui…'],
-  ['Évolution', '58.6', 'Insatisfaction', 'Vitalité', 'Félicité', 'Le défi qui te fait grandir tout au long de ta vie.', 'Qu\'est-ce que j\'aime améliorer, juste parce que ça me rend joyeuse ? Et où est-ce que je me dis « ce n\'est jamais assez » ?', 'Embellir mon appart, peaufiner une vidéo, aider une amie…'],
-  ['Rayonnement', '21.2', 'Contrôle', 'Autorité', 'Vaillance', 'Ce qui te garde en forme et rayonnante.', 'Dans quelle situation je veux tout contrôler en ce moment ? Qu\'est-ce que je pourrais lâcher un peu cette semaine ?', 'Mon planning, ce que pensent les autres, mon corps…'],
-  ['Raison d\'être', '48.2', 'Inadéquation', 'Ingéniosité', 'Sagesse', 'Ce qui donne un sens profond à ta vie, ton ancrage.', 'Où est-ce que je me dis « je ne suis pas prête » ou « pas assez » ? Et si je commençais avec ce que j\'ai déjà ?', 'Lancer un projet, prendre la parole, demander de l\'aide…'],
-  ['Attraction', '13.6', 'Discorde', 'Discernement', 'Empathie', 'Les personnes et les situations que tu attires.', 'Avec qui je me sens bien en ce moment, et avec qui je me sens mal ? Pourquoi, à ton avis ?', 'Une amie qui m\'apaise, un client qui me vide…'],
-  ['QI', '22.6', 'Déshonneur', 'Bienveillance', 'Grâce', 'Ta façon de penser, et les croyances que tu as gardées de l\'enfance.', 'Quand quelque chose ne se passe pas comme prévu, comment je réagis ? Comment je pourrais réagir avec plus de douceur ?', 'Je m\'énerve, je me critique, je me ferme…'],
-  ['QE', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Ton intelligence émotionnelle : comment tu vis tes relations.', 'Est-ce que je donne trop, ou pas assez ? À qui ? Et moi, est-ce que je reçois ?', 'Je dis oui à tout le monde et je m\'épuise…'],
-  ['QS', '39.6', 'Provocation', 'Dynamisme', 'Libération', 'Ton intelligence du cœur : ta façon d\'aimer et de t\'ouvrir.', 'Qu\'est-ce qui m\'agace ou me provoque en ce moment ? Quelle envie ou quelle énergie ça réveille en moi ?', 'Une remarque qui me pique, quelqu\'un qui réussit…'],
-  ['Cœur (blessure et trésor)', '52.6', 'Stress', 'Retenue', 'Immobilité', 'Ta blessure la plus profonde, et le trésor qu\'elle cache.', 'De quoi j\'ai besoin aujourd\'hui pour me sentir en sécurité ?', 'Du calme, un câlin, un plan clair, du temps seule…'],
-  ['Vocation', '27.5', 'Égoïsme', 'Altruisme', 'Abnégation', 'Ce qui fait ta réussite dans ton travail.', 'Dans mon travail, comment j\'aide les autres ? Est-ce que je prends soin de moi aussi ?', 'Mes vidéos inspirent, mais je ne dors pas assez…'],
-  ['Culture', '24.2', 'Addiction', 'Invention', 'Silence', 'Le groupe ou le milieu où tu t\'épanouis.', 'Quelle habitude je répète sans réfléchir ? Quelle nouvelle idée pourrait la remplacer ?', 'Scroller le soir, grignoter, repousser…'],
-  ['Perle', '8.6', 'Médiocrité', 'Style', 'Raffinement exquis', 'Ta façon unique de créer de l\'abondance.', 'Qu\'est-ce qui est unique chez moi, que je n\'ose pas encore montrer ?', 'Mon style, ma façon de parler, mes idées…']
-];
-
-GL.CAP = [
-  ['Chaque matin', ['Lis ton affirmation, puis demande-toi : « Est-ce que j\'ai envie de… ? » pour 2 ou 3 choses de ta journée. Garde celles qui font « oui » dans le ventre.', 'Si une décision te demande de te convaincre, c\'est souvent un non.']],
-  ['Quand ça coince', ['Frustration ou colère ? Tu as sûrement forcé ou dit oui avec la tête. Pose ce qui peut l\'être, sans culpabiliser.', 'Tu te sens perdue ? Change de lieu, sors, vois quelqu\'un qui te fait du bien : ton centre G ouvert retrouve la direction par l\'environnement.', 'Submergée par une émotion ? Attends avant de répondre. Elle n\'est peut-être pas à toi.']],
-  ['Ton énergie', ['Tu peux avoir plusieurs projets : c\'est ton design, pas de la dispersion. Termine ce qui te nourrit, abandonne sans honte ce qui ne te répond plus.', 'Avant de foncer, préviens : un message à la bonne personne évite bien des blocages.', 'Le soir, épuise sainement ton énergie (sport, création) pour bien dormir.']],
-  ['Ta saison (6/2)', ['Avant 30 ans, tout est expérience. Les « erreurs » sont des données pour la femme sage que tu deviens.', 'Bloque-toi des moments seule chaque semaine : c\'est là que ton talent mûrit.', 'Laisse-toi appeler : les bonnes opportunités viennent souvent te chercher.']],
-  ['Chaque dimanche', ['Note un moment de vraie satisfaction cette semaine : c\'est ta boussole.', 'Note un moment de frustration : qu\'est-ce qu\'il t\'apprend ?', 'Choisis une seule chose à garder et une seule à lâcher.']]
-];
-
-/* Questions Human Design : [élément du design, question, exemple] */
-GL.HDQ = [
-  ['Stratégie : répondre', 'Cette semaine, qu\'est-ce que la vie m\'a proposé qui m\'a donné un vrai élan ?', 'Un message, une rencontre, une idée vue en passant…'],
-  ['Autorité sacrale', 'J\'ai une décision à prendre : est-ce que mon ventre dit « oui » ou « non » ? Et qu\'est-ce que ma tête essaie de me faire dire à la place ?', 'Accepter un projet, sortir ce soir, répondre à quelqu\'un…'],
-  ['Satisfaction ou frustration', 'Quand est-ce que je me suis sentie vraiment satisfaite cette semaine ? Et frustrée ? Qu\'est-ce qui faisait la différence ?', 'Satisfaite en tournant, frustrée en faisant de l\'admin…'],
-  ['Stratégie : informer', 'Avant de foncer, est-ce que j\'ai prévenu les personnes concernées ? Qu\'est-ce que ça a changé ?', 'J\'ai changé de plan sans prévenir et ça a créé une tension…'],
-  ['Profil 6/2 : l\'expérimentatrice', 'Quelle « erreur » récente m\'a appris quelque chose d\'important ?', 'Un projet qui n\'a pas marché, une relation qui m\'a déçue…'],
-  ['Profil 6/2 : l\'ermite', 'Est-ce que j\'ai eu du temps seule cette semaine ? Qu\'est-ce qui est venu dans ce calme ?', 'Une idée, un apaisement, une envie…'],
-  ['Centre G ouvert', 'Dans quel lieu, ou avec quelles personnes, je me sens le plus moi-même ?', 'En tournage, dans un café, avec mes amies proches…'],
-  ['Plexus solaire ouvert', 'Une émotion forte récente : était-elle vraiment à moi, ou à quelqu\'un autour de moi ?', 'J\'étais stressée après un appel avec quelqu\'un de stressé…'],
-  ['Rate ouverte', 'Qu\'est-ce que je garde par habitude ou par peur, alors que ça ne me fait plus de bien ?', 'Une relation, un abonnement, une habitude du soir…'],
-  ['Canal 21-45 : l\'argent', 'Qu\'est-ce que j\'ai envie de gérer et de faire grandir ? Et où est-ce que je veux tout contrôler ?', 'Mon business, mon budget, l\'organisation d\'un projet…'],
-  ['Définition triple', 'Quand je bloque, qu\'est-ce qui m\'aide à repartir : changer de lieu, voir quelqu\'un, bouger ?', 'Aller dans un café, appeler une amie, marcher…'],
-  ['Environnement : marchés', 'Où est-ce que je travaille le mieux : chez moi au calme, ou dans un lieu vivant ?', 'Un café, un coworking, une bibliothèque…'],
-  ['Digestion : ambiance bourdonnante', 'Comment je me sens quand je mange au calme, et quand je mange dans un lieu animé ?', 'Seule devant mon téléphone, au resto avec des amies…']
+  ['Je reçois cette journée comme un cadeau.', 'spi']
 ];
 
 /* ===== Voyages ===== */
@@ -331,7 +216,7 @@ GL.TRIP_TIPS = [
   ['Avant de réserver', ['Fixe ton budget total d\'abord, puis répartis-le : transport, logement, nourriture, activités, shopping. Garde environ 10 % pour les imprévus.', 'Vols : compare sur plusieurs comparateurs et active des alertes de prix. Des dates flexibles et des vols en semaine coûtent souvent moins cher. Aucune règle n\'est garantie : les prix bougent.', 'Partir hors saison ou en intersaison, c\'est souvent moins cher et moins de monde.', 'Logement : les séjours d\'une semaine ou plus ont souvent une réduction, et une cuisine fait économiser sur les repas.', 'Formalités (passeport, visa, santé) : vérifie toujours sur France Diplomatie, rubrique « Conseils aux voyageurs », le site officiel.']],
   ['Ton argent sur place', ['Quand un terminal te propose de payer en euros ou en devise locale, choisis la devise locale : la conversion du commerçant est souvent plus chère.', 'Utilise une carte sans frais à l\'étranger et préviens ta banque avant de partir.', 'Retire moins souvent, des montants plus gros, pour limiter les frais fixes par retrait.', 'Garde une petite réserve d\'espèces à part, au cas où.', 'Note chaque dépense dans « Sur place » : l\'app te dit combien tu peux encore dépenser par jour.']],
   ['Bien manger en voyage', ['Repère les plats locaux au poulet ou au bœuf pour tes protéines.', 'Garde des encas pour les trajets : fruits secs, oléagineux, barres protéinées.', 'Les marchés et les adresses fréquentées par les habitants sont souvent meilleurs et moins chers.', 'Bois beaucoup, surtout en avion.']],
-  ['Rester toi-même', ['Tu t\'épanouis dans les lieux vivants (ton environnement « Marchés ») : marchés, cafés animés, quartiers qui bougent.', 'Garde du temps seule pendant le voyage : ton profil 6/2 en a besoin pour recharger.', 'Choisis tes activités au ressenti du ventre (autorité sacrale), pas par obligation.', 'Bouge un peu : marche, ou les exercices validés par ta kiné. Pas besoin de plus.']]
+  ['Rester toi-même', ['Va dans des lieux vivants qui te font du bien : marchés, cafés animés, quartiers qui bougent.', 'Garde du temps seule pendant le voyage pour recharger.', 'Choisis tes activités au ressenti du ventre (autorité sacrale), pas par obligation.', 'Bouge un peu : marche, ou les exercices validés par ta kiné. Pas besoin de plus.']]
 ];
 
 /* ===== Prière & méditation ===== */
@@ -349,7 +234,7 @@ GL.MANIF = [
   ['Précis', '« J\'ai mis de côté de quoi partir au printemps » plutôt que « J\'ai de l\'argent ».'],
   ['Ressenti', 'Ferme les yeux et ressens la joie comme si c\'était fait. C\'est l\'émotion qui compte, pas les mots parfaits.'],
   ['Merci d\'avance', '« Merci pour… » : la gratitude anticipée remplace le manque par la confiance.'],
-  ['Puis agir', 'Fais un petit pas concret, et reste attentive aux opportunités qui se présentent : ton design de Manifesting Generator répond à ce que la vie t\'apporte.']
+  ['Puis agir', 'Fais un petit pas concret, et reste attentive aux opportunités qui se présentent.']
 ];
 GL.MANIF_EX = ['Je voyage sereinement et j\'ai tout l\'argent dont j\'ai besoin.', 'Mon projet grandit et touche les bonnes personnes.', 'Je me sens forte, en paix et en sécurité dans mon corps.', 'Je suis entourée de personnes qui m\'aiment et me soutiennent.', 'Je reçois l\'abondance avec gratitude et je sais la garder.', 'Je prends mes décisions avec calme et confiance.'];
 GL.MED = [
@@ -400,3 +285,15 @@ GL.HAIR = {
   have: ['Base shampoing Aroma-Zone', 'Après-shampoing Kératine AA', 'Masque Aroma-Zone', 'Mizani 25 Miracle Milk', 'Neatly protection chaleur', 'Activilong Acticurl', 'Lisseur Remington', 'Sèche-cheveux Elle', 'Bonnet satin et épingles'],
   buy: ['Shampoing clarifiant (environ 9 €)', 'Peigne à dents larges, si tu n\'en as pas']
 };
+
+/* PRIVÉ — thème natal, Human Design, Gene Keys et notes de santé.
+   Rien n'est en clair ici : ces textes sont chiffrés dans chemin.enc.json et s'ouvrent avec le code personnel.
+   Une fois ouverts, ils vivent dans S.chemin (sur l'appareil, et dans la synchro chiffrée). */
+{
+  const priv = k2 => (S.chemin || {})[k2], pub = GL.AFFIRM, tips = GL.TRIP_TIPS, man = GL.MANIF;
+  const def = (n, get) => Object.defineProperty(GL, n, { get, configurable: true });
+  def('AFFIRM', () => [...pub, ...(priv('AFFIRM') || [])]);
+  def('TRIP_TIPS', () => priv('TRIP_TIPS') || tips);
+  def('MANIF', () => priv('MANIF') || man);
+  for (const n of ['SKY', 'HD', 'GK', 'CAP', 'HDQ']) def(n, () => priv(n) || []);
+}
