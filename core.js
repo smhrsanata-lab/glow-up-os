@@ -30,7 +30,7 @@ const MODS = ['profile', 'tasks', 'events', 'projects', 'invoices', 'days', 'wee
 
 function defaults() {
   return {
-    profile: { name: '', height: 176, weight: 72, protein: 130, water: 8, caTarget: 3000, budgetTarget: 1500, showWeight: false,
+    profile: { name: '', height: 170, weight: 65, protein: 130, water: 8, caTarget: 3000, budgetTarget: 1500, showWeight: false,
       work: 25, brk: 5, longBrk: 15, rest: 90, remMorning: '08:30', remLunch: '13:30', remSport: '17:30', remSupp: '21:30', remSuppOn: true, remSunday: '18:00', remPm: '07:30', remPn: '13:00', remPe: '21:30', remMm: '07:45', remMe: '22:00', remSpiOn: true },
     tasks: [], events: [], projects: [], invoices: [], days: {}, weeks: {}, months: {},
     habits: GL.HABITS.map(([id, n]) => ({ id, n, on: true })), hlog: {},

@@ -352,7 +352,7 @@ function agGoals() {
 
 /* ================= CORPS ================= */
 V.body = () => head('Corps & assiette') + `<div class="seg"><button class="${ui.bm === 'food' || ui.bm === 'hair' ? '' : 'on'}" data-a="sub" data-k="bm" data-v="sport">Sport</button><button class="${ui.bm === 'food' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="food">Assiette</button><button class="${ui.bm === 'hair' ? 'on' : ''}" data-a="sub" data-k="bm" data-v="hair">Cheveux</button></div>` + (ui.bm === 'hair' ? hairView() : ui.bm === 'food' ? foodIn() : '<p class="mut sm" style="margin:0 2px 10px">Recomposition, force, régularité. Pas la balance.</p>' + tabs('body', [['seance', 'Séance'], ['prog', 'Programme'], ['hist', 'Historique'], ['progres', 'Progrès']]) + ({ seance: bSeance, prog: bProg, hist: bHist, progres: bProgress })[ui.body]());
-const SAFE = `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical : avec ta double scoliose et ton opération de 2021, chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
+const SAFE = `<details class="info"><summary>À valider avec ta kiné ou ton coach</summary>Ce programme est une base modifiable, pas un avis médical : chaque exercice, amplitude et charge doit être validé par les professionnels qui te suivent. Coche « validé » quand c'est fait, remplace ce qui ne te convient pas.</details>`;
 function lastFor(name) { for (let i = S.wlog.length - 1; i >= 0; i--) { const e = S.wlog[i].ex.find(x => x.n === name); if (e && e.sets.length) return { date: S.wlog[i].date, sets: e.sets }; } return null; }
 const topReps = r => Math.max(...(String(r).match(/\d+/g) || [0]).map(Number));
 function bSeance() {
@@ -417,7 +417,7 @@ function fToday() {
   return `${mealsCard(T())}<div class="card"><h3>Mes repères</h3>
   <p class="sm">Cible protéines : <b>${S.profile.protein} g / jour</b> (modifiable). Repère courant en prise de muscle : environ 1,6 à 2,2 g par kg de poids de corps, réparti sur la journée.</p>
   <p class="sm">Pas de déficit calorique ici : l'objectif est de maintenir ton poids et de construire du muscle. Mange à ta faim, avec des protéines à chaque repas.</p>
-  <p class="sm">Tes compléments (fer, oméga-3, magnésium/zinc le soir) : suis les consignes de ton médecin ou pharmacien. L'app te le rappelle seulement si tu l'actives.</p></div>`;
+  <p class="sm">Tes compléments : suis les consignes de ton médecin ou pharmacien. L'app te le rappelle seulement si tu l'actives.</p></div>`;
 }
 function weekProt(d) { return sum(SLOTS.map(([s]) => recipe(day(d).meals?.[s]?.r)?.p || 0)); }
 function fWeek() {
@@ -446,7 +446,7 @@ function fFridge() {
 }
 function fIron() {
   const I = GL.IRON, li = l => l.map(x => `<div class="row"><div class="grow sm">${esc(x)}</div></div>`).join('');
-  return `<div class="info">Informations générales sur l'alimentation. Ta carence et ta supplémentation sont suivies par ton médecin : ses consignes passent en premier.</div>
+  return `<div class="info">Informations générales sur l'alimentation. Si un médecin te suit pour le fer, ses consignes passent en premier.</div>
   <div class="card"><h3>Fer de la viande (bien absorbé)</h3>${li(I.heme)}</div><div class="card"><h3>Fer végétal</h3>${li(I.plant)}</div>
   <div class="card" style="background:var(--rose)"><h3>Les bonnes associations</h3>${li(I.boost)}</div><div class="card"><h3>À espacer</h3>${li(I.avoid)}</div>
   <div class="sec"><h3>Recettes riches en fer</h3></div><div class="card">${allRecipes().filter(r => r.fe).map(recRow).join('')}</div>`;
@@ -478,7 +478,7 @@ M.chemin = () => {
   ui.ch = ui.ch || 'aff';
   const t = tabs('ch', [['aff', 'Affirmations'], ['pri', 'Prière'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
   const kv = (a, b) => `<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0">${esc(b)}</p></div>`;
-  const note = '<p class="mut sm">Calculé à partir de ta naissance : 30 juin 2000, 14h15, Bourg-la-Reine. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
+  const note = '<p class="mut sm">Calculé à partir de ton thème de naissance. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
   let b = '';
   if (ui.ch === 'aff') {
     const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']];

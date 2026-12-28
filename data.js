@@ -106,7 +106,7 @@ GL.IRON = {
   heme: ['Bœuf (steak, haché, rumsteck)', 'Cuisse de poulet (plus riche en fer que le blanc)', 'Œufs (jaune)'],
   plant: ['Lentilles, pois chiches, haricots rouges', 'Graines de courge, sésame', 'Épinards, persil, légumes verts', 'Quinoa, flocons d\'avoine', 'Tofu, edamame', 'Cacao non sucré'],
   boost: ['Associe le fer végétal à une source de vitamine C au même repas : poivron cru, agrumes, kiwi, tomate, persil, brocoli.', 'Le fer de la viande (fer héminique) est mieux absorbé : il aide aussi à absorber le fer végétal du même repas.'],
-  avoid: ['Thé et café réduisent l\'absorption du fer : garde-les à distance des repas riches en fer (environ 1 h avant ou après).', 'Le calcium (laitages) en grande quantité au même repas peut réduire l\'absorption : varie les associations.', 'Pour l\'horaire de ta supplémentation en fer, suis la consigne de ton médecin ou pharmacien.']
+  avoid: ['Thé et café réduisent l\'absorption du fer : garde-les à distance des repas riches en fer (environ 1 h avant ou après).', 'Le calcium (laitages) en grande quantité au même repas peut réduire l\'absorption : varie les associations.', 'Si tu prends du fer, suis la consigne de ton médecin ou pharmacien pour l\'horaire.']
 };
 
 /* Programme 3 jours + Pilates. Charges laissées vides : tu les renseignes. */
@@ -181,8 +181,7 @@ GL.SPLIT = {
 };
 
 /* Affirmations d'entrée. [texte, famille] — familles : pos (positive), spi (spirituelle), ciel (thème astral).
-   Thème calculé aux éphémérides pour le 30/06/2000 à 14h15 : Soleil, Mercure, Vénus et Mars en Cancer, Lune en Gémeaux, Saturne en Taureau.
-   Ascendant non calculé (il faut la ville de naissance). L'astrologie est ici une source d'inspiration, pas une prédiction. */
+   Ne jamais écrire ici de date, d'heure ou de lieu de naissance : ce code est public. L'astrologie est ici une source d'inspiration, pas une prédiction. */
 GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Saturne en Taureau';
 GL.AFFIRM = [
   ['Je suis en sécurité dans mon corps et dans ma vie. Je peux avancer doucement.', 'pos'],
@@ -226,11 +225,11 @@ GL.AFFIRM = [
   ['Mon corps est mon allié : je l\'écoute, je le nourris, je le renforce. (Saturne en Taureau)', 'ciel'],
   ['Je suis l\'eau qui s\'adapte et qui creuse la roche avec le temps. (Cancer, signe d\'eau)', 'ciel'],
   ['Comme la lune, j\'ai mes cycles. Ralentir fait aussi partie de mon chemin. (Cancer, signe de la Lune)', 'ciel'],
-  ['Je suis née près d\'une nouvelle lune : chaque recommencement m\'appartient.', 'ciel']
+  ['Comme la nouvelle lune, je recommence : chaque nouveau départ m\'appartient.', 'ciel']
 ];
 
-/* ===== Mon chemin : thème calculé aux éphémérides (30/06/2000, 14h15, Bourg-la-Reine, UTC+2).
-   Résultats identiques à ±30 min. Inspiration et connaissance de soi, pas une prédiction ni un avis médical. ===== */
+/* ===== Mon chemin : thème natal et Human Design.
+   Inspiration et connaissance de soi, pas une prédiction ni un avis médical. ===== */
 GL.AFFIRM_SRC = 'Soleil, Mercure, Vénus et Mars en Cancer · Lune en Gémeaux · Ascendant Balance';
 GL.AFFIRM.push(
   ['Je crée de l\'harmonie autour de moi sans me perdre moi-même. (Ascendant Balance)', 'ciel'],
@@ -252,16 +251,16 @@ GL.AFFIRM.push(
 );
 
 GL.SKY = [
-  ['Soleil', 'Cancer 9°', 'Ton cœur : intuition, sensibilité, besoin de sécurité et de prendre soin.'],
-  ['Lune', 'Gémeaux 21°', 'Tes émotions passent par les mots et les idées : parler, écrire, apprendre t\'apaise.'],
-  ['Ascendant', 'Balance 11°', 'Ce qu\'on voit de toi : élégance, diplomatie, goût de l\'harmonie et du beau.'],
-  ['Milieu du Ciel', 'Cancer 14°', 'Ta voie publique : créer quelque chose de chaleureux, qui nourrit et protège.'],
-  ['Mercure', 'Cancer 18°', 'Ta pensée est intuitive et a de la mémoire. Tu parles avec le cœur.'],
-  ['Vénus', 'Cancer 14°', 'En amour et en amitié : loyauté, tendresse, besoin d\'un lien sûr.'],
-  ['Mars', 'Cancer 9°', 'Ton énergie d\'action se réveille pour protéger ce que tu aimes.'],
-  ['Jupiter', '0° Gémeaux', 'Ta chance grandit en apprenant, en communiquant, en reliant les gens.'],
-  ['Saturne', 'Taureau 27°', 'Ta leçon : la patience. Construire lentement, solidement, avec ton corps.'],
-  ['Nœud Nord', 'Cancer 25°', 'Ta direction d\'évolution : la douceur, le foyer intérieur, oser ressentir.']
+  ['Soleil', 'Cancer', 'Ton cœur : intuition, sensibilité, besoin de sécurité et de prendre soin.'],
+  ['Lune', 'Gémeaux', 'Tes émotions passent par les mots et les idées : parler, écrire, apprendre t\'apaise.'],
+  ['Ascendant', 'Balance', 'Ce qu\'on voit de toi : élégance, diplomatie, goût de l\'harmonie et du beau.'],
+  ['Milieu du Ciel', 'Cancer', 'Ta voie publique : créer quelque chose de chaleureux, qui nourrit et protège.'],
+  ['Mercure', 'Cancer', 'Ta pensée est intuitive et a de la mémoire. Tu parles avec le cœur.'],
+  ['Vénus', 'Cancer', 'En amour et en amitié : loyauté, tendresse, besoin d\'un lien sûr.'],
+  ['Mars', 'Cancer', 'Ton énergie d\'action se réveille pour protéger ce que tu aimes.'],
+  ['Jupiter', 'Gémeaux', 'Ta chance grandit en apprenant, en communiquant, en reliant les gens.'],
+  ['Saturne', 'Taureau', 'Ta leçon : la patience. Construire lentement, solidement, avec ton corps.'],
+  ['Nœud Nord', 'Cancer', 'Ta direction d\'évolution : la douceur, le foyer intérieur, oser ressentir.']
 ];
 
 GL.HD = {
@@ -327,7 +326,7 @@ GL.HDQ = [
 
 /* ===== Voyages ===== */
 GL.TCATS = [['transport', 'Transport'], ['logement', 'Logement'], ['food', 'Nourriture'], ['act', 'Activités'], ['shop', 'Shopping'], ['autre', 'Imprévus & autres']];
-GL.TRIP_CHECK = ['Passeport ou carte d\'identité valides', 'Visa et formalités vérifiés (France Diplomatie)', 'Assurance voyage', 'Carte bancaire sans frais à l\'étranger, banque prévenue', 'Copies des papiers dans le téléphone', 'Billets et réservations enregistrés', 'Forfait ou eSIM pour l\'étranger', 'Adaptateur de prise', 'Médicaments, ordonnances et compléments (fer…)', 'Exercices validés par ta kiné', 'Chargeur et batterie externe', 'Baskets et tenue de sport'];
+GL.TRIP_CHECK = ['Passeport ou carte d\'identité valides', 'Visa et formalités vérifiés (France Diplomatie)', 'Assurance voyage', 'Carte bancaire sans frais à l\'étranger, banque prévenue', 'Copies des papiers dans le téléphone', 'Billets et réservations enregistrés', 'Forfait ou eSIM pour l\'étranger', 'Adaptateur de prise', 'Médicaments, ordonnances et compléments', 'Exercices validés par ta kiné', 'Chargeur et batterie externe', 'Baskets et tenue de sport'];
 GL.TRIP_TIPS = [
   ['Avant de réserver', ['Fixe ton budget total d\'abord, puis répartis-le : transport, logement, nourriture, activités, shopping. Garde environ 10 % pour les imprévus.', 'Vols : compare sur plusieurs comparateurs et active des alertes de prix. Des dates flexibles et des vols en semaine coûtent souvent moins cher. Aucune règle n\'est garantie : les prix bougent.', 'Partir hors saison ou en intersaison, c\'est souvent moins cher et moins de monde.', 'Logement : les séjours d\'une semaine ou plus ont souvent une réduction, et une cuisine fait économiser sur les repas.', 'Formalités (passeport, visa, santé) : vérifie toujours sur France Diplomatie, rubrique « Conseils aux voyageurs », le site officiel.']],
   ['Ton argent sur place', ['Quand un terminal te propose de payer en euros ou en devise locale, choisis la devise locale : la conversion du commerçant est souvent plus chère.', 'Utilise une carte sans frais à l\'étranger et préviens ta banque avant de partir.', 'Retire moins souvent, des montants plus gros, pour limiter les frais fixes par retrait.', 'Garde une petite réserve d\'espèces à part, au cas où.', 'Note chaque dépense dans « Sur place » : l\'app te dit combien tu peux encore dépenser par jour.']],
