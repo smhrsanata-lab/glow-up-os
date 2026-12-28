@@ -98,7 +98,8 @@ function tiles(d, x) {
   <button class="tile t-food" data-a="tile" data-v="food"><span>Repas</span><b>${pr} g</b><small>sur ${tg} g de protéines</small>${bar(pr, tg)}</button>
   <button class="tile t-hab" data-a="tile" data-v="hab"><span>Habitudes</span><b>${hn} / ${hs.length}</b><small>${hn === hs.length && hs.length ? 'toutes faites' : 'cochées aujourd\'hui'}</small>${bar(hn, hs.length || 1)}</button>
   <button class="tile t-sport" data-a="goSeance"><span>Sport</span><b>${w ? 'Faite' : S.live ? 'En cours' : s ? esc(S.program[s]?.short || '') : 'Repos'}</b><small>${w ? 'ton corps te remercie' : s ? (x.light ? 'version courte : 20 min' : 'prévue à ' + S.profile.remSport) : 'récupération'}</small></button>
-  <button class="tile t-work" data-a="tile" data-v="work"><span>Travail</span><b>${wt} tâche${wt > 1 ? 's' : ''}</b><small>${fmtMin(workMin(d, d))} de focus</small></button></div>`;
+  <button class="tile t-work" data-a="tile" data-v="work"><span>Travail</span><b>${wt} tâche${wt > 1 ? 's' : ''}</b><small>${fmtMin(workMin(d, d))} de focus</small></button>
+  ${(() => { const sp = x.spi || {}, n = GL.SPI.filter(([id]) => sp[id]).length; return `<button class="tile t-spi" data-a="tile" data-v="spi" style="grid-column:1/-1;min-height:0"><span>Prière & méditation</span><b>${n} / 5</b><small>${n === 5 ? 'journée complète, bravo' : n ? 'chaque moment compte' : '3 prières, 2 méditations'}</small><div class="spi-dots">${GL.SPI.map(([id, l]) => `<i class="${sp[id] ? 'on' : ''}" title="${l}"></i>`).join('')}</div></button>`; })()}</div>`;
 }
 const KIND = { rdv: 'RDV', event: 'Event', task: 'Tâche', sport: 'Sport' };
 function itRow(i) { return `<div class="it k-${i.k} ${i.done ? 'done' : ''}" data-a="${i.a}" ${i.id ? `data-id="${i.id}"` : ''}><span class="tm">${i.t || '—'}</span><span class="grow">${esc(i.l)}${i.end ? ` <span class="sm" style="opacity:.7">→ ${i.end}</span>` : ''}</span><span class="kd">${KIND[i.k]}</span></div>`; }
@@ -473,13 +474,15 @@ V.chemin = () => head('Mon chemin') + M.chemin();
 /* ===== Mon chemin : une page calme, en onglets, pour ne pas surcharger ===== */
 M.chemin = () => {
   ui.ch = ui.ch || 'aff';
-  const t = tabs('ch', [['aff', 'Affirmations'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
+  const t = tabs('ch', [['aff', 'Affirmations'], ['pri', 'Prière'], ['cap', 'Garder le cap'], ['hd', 'Human Design'], ['gk', 'Gene Keys'], ['ciel', 'Mon ciel']]);
   const kv = (a, b) => `<div class="card"><h3>${esc(a)}</h3><p style="margin:6px 0 0">${esc(b)}</p></div>`;
   const note = '<p class="mut sm">Calculé à partir de ta naissance : 30 juin 2000, 14h15, Bourg-la-Reine. Vérifié avec monhumandesign.fr (26 activations identiques). Une source d\'inspiration pour mieux te connaître, à prendre avec légèreté.</p>';
   let b = '';
   if (ui.ch === 'aff') {
     const fams = [['pos', 'Positives'], ['spi', 'Spirituelles'], ['ciel', 'Ton ciel'], ['hd', 'Ton design']];
     b = affirmCard(Math.floor(P(T()) / 864e5)) + fams.map(([f, l]) => `<details class="card"><summary><b>${l}</b> <span class="mut sm">${GL.AFFIRM.filter(a => a[1] === f).length}</span></summary>${GL.AFFIRM.filter(a => a[1] === f).map(a => `<p class="aff-l">${esc(a[0])}</p>`).join('')}</details>`).join('');
+  } else if (ui.ch === 'pri') {
+    b = prayView();
   } else if (ui.ch === 'cap') {
     b = `<div class="card" style="background:var(--rose)"><h3>Ta boussole</h3><p style="margin:6px 0 0"><b>Satisfaction</b> = tu es alignée. <b>Frustration ou colère</b> = tu as forcé. Juste un signal, jamais un échec.</p></div>` + GL.CAP.map(([h, L]) => `<div class="card"><h3>${esc(h)}</h3>${L.map(x => `<p class="cap-l">${esc(x)}</p>`).join('')}</div>`).join('');
   } else if (ui.ch === 'hd') {
@@ -629,7 +632,7 @@ M.notif = () => {
   <div class="card"><h3>4. Ouvrir l'app automatiquement</h3><p class="sm">App Raccourcis → Automatisation → Heure de la journée (ex. 8 h 30, tous les jours) → action « Ouvrir les URL » avec l'adresse de ton app → « Exécuter immédiatement ».</p></div>
   ${pushCard()}
   <form data-f="remTimes" class="card"><h3>Mes horaires de rappel</h3><div class="grid2">
-  ${[['remMorning', 'Organiser ma journée'], ['remLunch', 'Noter mes repas'], ['remSport', 'Séance de sport'], ['remSupp', 'Compléments'], ['remSunday', 'Bilan du dimanche']].map(([n, l]) => `<div><label for="${n}">${l}</label><input type="time" id="${n}" name="${n}" value="${S.profile[n]}"></div>`).join('')}</div>
+  ${[['remMorning', 'Organiser ma journée'], ['remLunch', 'Noter mes repas'], ['remSport', 'Séance de sport'], ['remSupp', 'Compléments'], ['remSunday', 'Bilan du dimanche'], ['remPm', 'Prière du matin'], ['remPn', 'Prière du midi'], ['remPe', 'Prière du soir'], ['remMm', 'Méditation du matin'], ['remMe', 'Méditation du soir']].map(([n, l]) => `<div><label for="${n}">${l}</label><input type="time" id="${n}" name="${n}" value="${S.profile[n]}"></div>`).join('')}</div>
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" name="remSuppOn" ${S.profile.remSuppOn ? 'checked' : ''} style="width:auto"> Rappel compléments du soir</label><div class="acts"><button class="btn">Enregistrer</button></div></form>`;
 };
 function pushCard() {
@@ -844,7 +847,7 @@ F.syncOn = f => {
   GSYNC.setup(pw);
 };
 F.settings = f => { const p = S.profile; Object.assign(p, { name: f.name.trim(), protein: +f.protein || 130, water: +f.water || 8, caTarget: +f.caTarget || 0, budgetTarget: +f.budgetTarget || 0, height: +f.height || 176, rest: +f.rest || 90, work: +f.work || 25, brk: +f.brk || 5, showWeight: !!f.showWeight }); save('profile'); toast('Réglages enregistrés'); };
-F.remTimes = f => { Object.assign(S.profile, { remMorning: f.remMorning, remLunch: f.remLunch, remSport: f.remSport, remSupp: f.remSupp, remSunday: f.remSunday, remSuppOn: !!f.remSuppOn }); save('profile'); toast('Horaires enregistrés. Réexporte le fichier .ics pour les appliquer au Calendrier.'); };
+F.remTimes = f => { Object.assign(S.profile, { remMorning: f.remMorning, remLunch: f.remLunch, remSport: f.remSport, remSupp: f.remSupp, remSunday: f.remSunday, remPm: f.remPm, remPn: f.remPn, remPe: f.remPe, remMm: f.remMm, remMe: f.remMe, remSuppOn: !!f.remSuppOn }); save('profile'); toast('Horaires enregistrés. Réexporte le fichier .ics pour les appliquer au Calendrier.'); };
 F.recNew = f => {
   const known = ingredients();
   const i = f.ing.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^([\d.,]+)\s*(\S+)?\s+(.+)$/); const n = m ? m[3] : s; return [n, m ? +m[1].replace(',', '.') : 1, m ? m[2] || 'pc' : 'pc', known.get(n) || 'epicerie']; });
@@ -935,6 +938,51 @@ function tripList() {
     + `<details class="card"><summary><b>Conseils pour voyager malin</b></summary>${tipsHtml()}</details>`;
 }
 
+
+/* ===== Prière & méditation ===== */
+function spiCard(d) {
+  const sp = day(d).spi || {};
+  return `<h2>Prière & méditation</h2><p class="mut sm">Coche quand c'est fait. Un moment manqué n'efface rien : tu reprends au suivant.</p>
+  ${GL.SPI.map(([id, l]) => `<div class="row" style="padding:6px 0"><button class="chk ${sp[id] ? 'on' : ''}" data-a="spiTog" data-d="${d}" data-v="${id}" aria-label="${l}"></button><div class="grow">${l}</div></div>`).join('')}
+  <button class="btn ghost wide" data-a="goPray" style="margin-top:10px">Quoi dire, comment méditer ›</button>`;
+}
+const prayTo = () => S.profile.prayTo ?? null;
+const prayEnd = () => (GL.PRAY_TO.find(p => p[0] === prayTo()) || ['', 'Amen'])[1];
+function prayText(mom) {
+  const to = prayTo(), sal = to ? to + ', ' : '', g = (S.profile.grat || []).filter(Boolean), it = (S.profile.intent || '').trim();
+  const gl = g.length ? 'Merci pour ' + g.join(', pour ') + '. ' : 'Merci pour ce que j\'ai déjà, même les petites choses. ';
+  const mf = it ? `Je te remercie d'avance : ${it.replace(/\.$/, '')}, si c'est bon pour moi. ` : '';
+  const T_ = {
+    m: `${sal}merci pour ce nouveau jour et pour le souffle qui m'habite. ${gl}Aujourd'hui, je t'ouvre ma journée : guide mes pas, mes paroles et mes choix. ${mf}Donne-moi la force de faire ma part avec douceur, et je te confie le reste. ${prayEnd()}.`,
+    n: `${sal}je m'arrête un instant au milieu de ma journée. Merci pour ce qui s'est déjà bien passé ce matin. Je dépose ici ce qui me pèse. Aide-moi à garder le calme, la patience et la joie cet après-midi. ${prayEnd()}.`,
+    e: `${sal}merci pour cette journée, avec ses joies et ses difficultés. ${gl}Aide-moi à me pardonner ce que je n'ai pas fait au mieux, et à pardonner aux autres. Je te confie mes proches et mes projets. ${mf}Je m'endors en paix. ${prayEnd()}.`
+  };
+  const s = T_[mom]; return s[0].toUpperCase() + s.slice(1);
+}
+function prayView() {
+  const d = T(), sp = day(d).spi || {}, wk = Array.from({ length: 7 }, (_, i) => add(d, i - 6)), to = prayTo(), g = S.profile.grat || ['', '', ''];
+  const mom = ui.pmom || (new Date().getHours() < 11 ? 'm' : new Date().getHours() < 17 ? 'n' : 'e');
+  return `<div class="card">${spiCard(d).replace(/<h2>.*?<\/h2>/, '<h3>Aujourd\'hui</h3>').replace(/<button class="btn ghost wide" data-a="goPray".*?<\/button>/, '')}
+    <div class="spi-week">${wk.map(x => { const s = day(x).spi || {}, n = GL.SPI.filter(([id]) => s[id]).length; return `<div><i style="opacity:${n ? .25 + n * .15 : .12}"></i><span>${fD(x, { weekday: 'narrow' })}</span></div>`; }).join('')}</div><p class="mut sm" style="margin:4px 0 0">Tes 7 derniers jours : plus c'est foncé, plus tu as pris de moments pour toi.</p></div>
+  <div class="card"><h3>À qui je m'adresse</h3><div class="chips">${GL.PRAY_TO.map(([p]) => `<button class="chip ${to === p ? 'on' : ''}" data-a="prayTo" data-v="${esc(p)}">${p || 'Sans nom'}</button>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">Choisis ce qui te ressemble. Ça change juste les mots de la prière proposée.</p></div>
+  <form data-f="prayIn" class="card"><h3>Ma prière du moment</h3><p class="mut sm" style="margin:-4px 0 8px">Écris tes mercis et ton souhait : l'app compose une prière que tu peux lire telle quelle ou dire avec tes mots.</p>
+    <label>Mes 3 mercis</label>${[0, 1, 2].map(i => `<input name="g${i}" value="${esc(g[i] || '')}" placeholder="${['ma santé', 'ma famille', 'ce nouveau projet'][i]}" style="margin-bottom:6px">`).join('')}
+    <label>Ce que je souhaite manifester</label><input name="intent" value="${esc(S.profile.intent || '')}" placeholder="Ex : je voyage sereinement et j'ai tout l'argent nécessaire">
+    <button class="btn sm" style="margin-top:8px">Composer ma prière</button></form>
+  <div class="card" style="background:var(--rose)"><div class="tabs" style="margin:0 0 10px;padding:0">${[['m', 'Matin'], ['n', 'Midi'], ['e', 'Soir']].map(([k, l]) => `<button class="chip ${mom === k ? 'on' : ''}" data-a="sub" data-k="pmom" data-v="${k}">${l}</button>`).join('')}</div>
+    <p class="aff-t" style="font-size:20px">${esc(prayText(mom))}</p>
+    <button class="btn sm" data-a="spiTog" data-d="${d}" data-v="${{ m: 'pm', n: 'pn', e: 'pe' }[mom]}" ${sp[{ m: 'pm', n: 'pn', e: 'pe' }[mom]] ? 'disabled' : ''}>${sp[{ m: 'pm', n: 'pn', e: 'pe' }[mom]] ? 'Prière faite ✓' : 'J\'ai prié'}</button></div>
+  <div class="card"><h3>Comment prier, en 4 étapes</h3>${GL.PRAY_STEPS.map(([h, t]) => `<p class="cap-l"><b>${h}</b><br>${esc(t)}</p>`).join('')}</div>
+  <details class="card"><summary><b>Manifester : comment formuler</b></summary>${GL.MANIF.map(([h, t]) => `<p class="cap-l"><b>${h}</b> : ${esc(t)}</p>`).join('')}<p class="sm mut" style="margin-top:12px">Exemples à reprendre :</p>${GL.MANIF_EX.map(x => `<p class="aff-l" style="font-size:17px;margin:8px 0">« ${esc(x)} »</p>`).join('')}</details>
+  ${GL.MED.map(([h, du, L], i) => `<details class="card" ${i === (new Date().getHours() < 15 ? 0 : 1) ? 'open' : ''}><summary><b>${h}</b> <span class="mut sm">${du}</span></summary><ol class="med-l">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="breath"><i></i><span>Inspire… expire…</span></div>
+    <div class="chips" style="margin-top:10px">${[3, 5, 10].map(m => `<button class="chip" data-a="medGo" data-v="${m}" data-k="${i ? 'me' : 'mm'}">${m} min</button>`).join('')}</div><p id="medT${i}" class="sm" style="margin:8px 0 0"></p></details>`).join('')}
+  <form data-f="spiRem" class="card"><h3>Mes rappels</h3><label class="row" style="gap:8px;margin:0 0 8px"><input type="checkbox" name="on" ${S.profile.remSpiOn !== false ? 'checked' : ''} style="width:auto"> Recevoir une notification à chaque moment</label>
+    <div class="grid2">${GL.SPI.map(([id, l]) => { const n = 'rem' + id[0].toUpperCase() + id[1]; return `<div><label for="${n}2">${l}</label><input type="time" id="${n}2" name="${n}" value="${S.profile[n] || ''}"></div>`; }).join('')}</div>
+    <p class="mut sm" style="margin:8px 0 0">Pas de rappel pour un moment déjà coché. Il faut avoir activé les notifications dans Plus › Rappels.</p><button class="btn sm" style="margin-top:8px">Enregistrer</button></form>`;
+}
+F.spiRem = f => { S.profile.remSpiOn = !!f.on; for (const k of ['remPm', 'remPn', 'remPe', 'remMm', 'remMe']) if (f[k]) S.profile[k] = f[k]; save('profile'); toast('Rappels enregistrés'); };
+F.prayIn = f => { S.profile.grat = [f.g0, f.g1, f.g2].map(x => (x || '').trim()); S.profile.intent = (f.intent || '').trim(); save('profile'); toast('Ta prière est prête'); };
 /* ===== Idées & liens d'un voyage ===== */
 const IDEA_T = [['heb', 'Hébergement', '🛏'], ['act', 'Activité', '🎟'], ['lieu', 'Lieu à voir', '📍'], ['resto', 'Resto, café', '🍽'], ['trans', 'Transport', '🚆'], ['autre', 'Autre', '✦']];
 const IDEA_S = [['idee', 'Idée'], ['fav', 'Coup de cœur'], ['ok', 'Choisi']];
@@ -1080,7 +1128,7 @@ Object.assign(A, {
     setDay(d, { prios: [...f.prios], planned: true, energy: f.energy, light: f.light }); save('tasks');
     closeSheet(); R(); toast(f.light ? 'Journée allégée : on garde l\'essentiel.' : 'Ta journée est prête. Une chose à la fois.');
   },
-  tile: d => sheet(() => d.v === 'food' ? mealsCard(T()) : d.v === 'hab' ? habitsCard(T(), day()) : workCard(T(), day())),
+  tile: d => sheet(() => d.v === 'spi' ? spiCard(T()) : d.v === 'food' ? mealsCard(T()) : d.v === 'hab' ? habitsCard(T(), day()) : workCard(T(), day())),
   bridgeCopy: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copié. Maintenant : Partager → « Sur l\'écran d\'accueil ».'); } catch (e) { toast('Copie refusée. Utilise Réglages & sauvegarde → Exporter.'); } },
   bridgePaste: async () => { let j = ''; try { j = await navigator.clipboard.readText(); } catch (e) { } if (j && F.import({ json: j }) !== false) { S.meta.bridged = 1; save('meta'); go('today'); } else if (!j) toast('Rien à coller. Retourne dans Safari et appuie sur « Copier mes données ».'); },
   bridgeNo: () => { S.meta.bridged = 1; save('meta'); R(); },
@@ -1093,6 +1141,10 @@ Object.assign(A, {
   ideaSt: d => { tripOf(d.t).ideas.find(x => x.id === d.id).st = d.v; save('trips'); R(); },
   ideaBud: d => { const t = tripOf(d.t), x = t.ideas.find(z => z.id === d.id), kd = { heb: ['logement', 'logement'], act: ['act', 'act'], trans: ['trans', 'transport'] }[x.type] || ['autre', 'autre']; t.tickets = t.tickets || []; t.tickets.push({ id: uid(), kind: kd[0], cat: kd[1], status: 'est', label: x.title, airline: '', flight: t.start, price: x.price, n: 1, first: T(), pay: [{ d: T(), amt: x.price, paid: false }] }); x.inBud = 1; save('trips'); R(); toast('Ajouté en estimation au budget'); },
   ideaDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.ideas = t.ideas.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Supprimé'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
+  spiTog: d => { const x = day(d.d), sp = { ...(x.spi || {}) }; sp[d.v] = !sp[d.v]; setDay(d.d, { spi: sp }); R(); if (sp[d.v]) toast(['Merci pour ce moment pour toi.', 'Belle connexion.', 'C\'est noté, avec douceur.'][Math.floor(Math.random() * 3)]); },
+  goPray: () => { closeSheet(); go('chemin', { ch: 'pri' }); },
+  prayTo: d => { S.profile.prayTo = d.v; save('profile'); R(); },
+  medGo: d => { ui.medEnd = Date.now() + d.v * 60000; ui.medKey = d.k; toast('C\'est parti. Ferme les yeux, je te préviens à la fin.'); },
   tkNew: d => tkSheet(tripOf(d.t)), tkEdit: d => { const t = tripOf(d.t); tkSheet(t, t.tickets.find(x => x.id === d.id)); },
   tkPay: d => { const p = tripOf(d.t).tickets.find(x => x.id === d.id).pay[+d.i]; p.paid = !p.paid; save('trips'); R(); if (p.paid) toast('Échéance payée ✓'); },
   tkDel: (d, el) => { if (el.dataset.sure) { const t = tripOf(d.t); t.tickets = t.tickets.filter(x => x.id !== d.id); save('trips'); closeSheet(); R(); toast('Dépense supprimée'); } else { el.dataset.sure = 1; el.textContent = 'Confirmer la suppression'; } },
@@ -1328,6 +1380,8 @@ document.addEventListener('change', e => { const chip = e.target.closest('label.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 setInterval(() => {
+  if (ui.medEnd) { const s = Math.max(0, Math.round((ui.medEnd - Date.now()) / 1000)), txt = s ? `Méditation : ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; document.querySelectorAll('[id^=medT]').forEach(e => e.textContent = txt);
+    if (!s) { const k = ui.medKey; ui.medEnd = 0; try { navigator.vibrate?.([200, 100, 200]); } catch (e) { } const x = day(), sp = { ...(x.spi || {}) }; sp[k] = true; setDay(T(), { spi: sp }); R(); toast('Méditation terminée. Prends ton temps pour revenir.'); notify?.('Méditation terminée', 'Prends ton temps pour revenir.'); } }
   const r = $('#rest'); if (r) { const s = Math.max(0, Math.round((ui.restEnd - Date.now()) / 1000)); r.innerHTML = s ? `Repos : <b>${s}</b> s` : (ui.restEnd && Date.now() - ui.restEnd < 3000 ? '<b>C\'est reparti</b>' : ''); if (ui.restEnd && s === 0 && Date.now() - ui.restEnd < 1100) try { navigator.vibrate?.(300); } catch (e) { } }
 }, 1000);
 setInterval(reminderLoop, 30000);

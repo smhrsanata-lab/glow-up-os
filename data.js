@@ -334,3 +334,26 @@ GL.TRIP_TIPS = [
   ['Bien manger en voyage', ['Repère les plats locaux au poulet ou au bœuf pour tes protéines.', 'Garde des encas pour les trajets : fruits secs, oléagineux, barres protéinées.', 'Les marchés et les adresses fréquentées par les habitants sont souvent meilleurs et moins chers.', 'Bois beaucoup, surtout en avion.']],
   ['Rester toi-même', ['Tu t\'épanouis dans les lieux vivants (ton environnement « Marchés ») : marchés, cafés animés, quartiers qui bougent.', 'Garde du temps seule pendant le voyage : ton profil 6/2 en a besoin pour recharger.', 'Choisis tes activités au ressenti du ventre (autorité sacrale), pas par obligation.', 'Bouge un peu : marche, ou les exercices validés par ta kiné. Pas besoin de plus.']]
 ];
+
+/* ===== Prière & méditation ===== */
+GL.SPI = [['pm', 'Prière du matin', 'm'], ['pn', 'Prière du midi', 'n'], ['pe', 'Prière du soir', 'e'], ['mm', 'Méditation du matin', 'm'], ['me', 'Méditation du soir', 'e']];
+GL.PRAY_TO = [['Mon Dieu', 'Amen'], ['Seigneur', 'Amen'], ['Allah', 'Amine'], ['Univers', 'Merci, merci, merci'], ['', 'Merci']];
+GL.PRAY_STEPS = [
+  ['1. Te poser', 'Assieds-toi, respire trois fois lentement. Dis à qui tu t\'adresses, simplement : « Mon Dieu… », « Univers… », ou juste « Merci d\'être là ».'],
+  ['2. Remercier', 'Dis merci pour 3 choses précises d\'aujourd\'hui ou d\'hier. Plus c\'est précis, plus tu le ressens : « Merci pour le rire avec ma sœur », plutôt que « merci pour tout ».'],
+  ['3. Demander ou manifester', 'Dis ce que tu souhaites au présent, comme si c\'était déjà en chemin, puis remercie d\'avance. Ajoute « si c\'est bon pour moi » pour rester ouverte à mieux.'],
+  ['4. Confier et terminer', 'Dépose ce qui te pèse : « Je te confie… ». Termine par le mot qui te parle : Amen, Amine, Ainsi soit-il, ou Merci.']
+];
+GL.MANIF = [
+  ['Au présent', '« Je voyage sereinement » plutôt que « J\'espère pouvoir voyager ».'],
+  ['En positif', '« Je suis en paix avec l\'argent » plutôt que « Je ne veux plus être à découvert ».'],
+  ['Précis', '« J\'ai mis de côté de quoi partir au printemps » plutôt que « J\'ai de l\'argent ».'],
+  ['Ressenti', 'Ferme les yeux et ressens la joie comme si c\'était fait. C\'est l\'émotion qui compte, pas les mots parfaits.'],
+  ['Merci d\'avance', '« Merci pour… » : la gratitude anticipée remplace le manque par la confiance.'],
+  ['Puis agir', 'Fais un petit pas concret, et reste attentive aux opportunités qui se présentent : ton design de Manifesting Generator répond à ce que la vie t\'apporte.']
+];
+GL.MANIF_EX = ['Je voyage sereinement et j\'ai tout l\'argent dont j\'ai besoin.', 'Mon projet grandit et touche les bonnes personnes.', 'Je me sens forte, en paix et en sécurité dans mon corps.', 'Je suis entourée de personnes qui m\'aiment et me soutiennent.', 'Je reçois l\'abondance avec gratitude et je sais la garder.', 'Je prends mes décisions avec calme et confiance.'];
+GL.MED = [
+  ['Méditation du matin', '5 minutes', ['Assieds-toi confortablement, le dos soutenu si besoin.', 'Respire 5 fois : inspire 4 secondes, expire 6 secondes.', 'Choisis une intention pour ta journée, en une phrase.', 'Imagine-toi la vivre, et ressens la gratitude.', 'Ouvre les yeux doucement, et souris.']],
+  ['Méditation du soir', '5 à 10 minutes', ['Allonge-toi ou assieds-toi, lumière douce.', 'Parcours ton corps de la tête aux pieds et relâche chaque zone.', 'Repasse ta journée sans juger, puis dis 3 mercis.', 'À chaque expiration, laisse partir ce qui pèse.', 'Reste quelques respirations dans le calme avant de dormir.']]
+];

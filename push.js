@@ -87,6 +87,7 @@ function buildPlan() {
   for (let i = 0; i < 8; i++) {
     const d = add(t0, i), x = day(d), wd = P(d).getDay(), s = sessionFor(d), mg = S.months[mk(d)];
     if (!dayDone(d) && !skipped('day', d)) add_('m' + d, at(d, p.remMorning), 'Organise ta journée', 'Qu\'as-tu prévu aujourd\'hui ? Choisis tes 3 priorités : 5 minutes suffisent.');
+    if (p.remSpiOn !== false) for (const [id, l] of GL.SPI) if (!(x.spi || {})[id]) add_('s' + id + d, at(d, p['rem' + id[0].toUpperCase() + id[1]] || '08:00'), l, { pm: 'Prends deux minutes pour dire merci. Les mots sont dans Chemin > Prière.', pn: 'Une petite pause pour te recentrer, même une minute.', pe: 'Dis merci pour ta journée et dépose ce qui te pèse.', mm: '5 respirations et une intention pour ta journée.', me: 'Relâche ton corps et laisse partir la journée.' }[id]);
     if (!Object.values(x.meals || {}).some(m => m.ate)) add_('l' + d, at(d, p.remLunch), 'Et ton déjeuner ?', 'Un tap pour le noter. Pense à tes protéines.');
     if (s && !doneWorkout(d)) add_('s' + d, at(d, p.remSport), 'Séance : ' + (S.program[s]?.short || ''), x.light ? 'Journée allégée : 20 minutes ou une marche, c\'est déjà une victoire.' : '20 minutes valent mieux que zéro. Ton futur toi te remerciera.');
     if (p.remSuppOn) add_('c' + d, at(d, p.remSupp), 'Compléments du soir', 'Selon tes consignes habituelles.');

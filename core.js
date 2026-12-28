@@ -31,7 +31,7 @@ const MODS = ['profile', 'tasks', 'events', 'projects', 'invoices', 'days', 'wee
 function defaults() {
   return {
     profile: { name: '', height: 176, weight: 72, protein: 130, water: 8, caTarget: 3000, budgetTarget: 1500, showWeight: false,
-      work: 25, brk: 5, longBrk: 15, rest: 90, remMorning: '08:30', remLunch: '13:30', remSport: '17:30', remSupp: '21:30', remSuppOn: true, remSunday: '18:00' },
+      work: 25, brk: 5, longBrk: 15, rest: 90, remMorning: '08:30', remLunch: '13:30', remSport: '17:30', remSupp: '21:30', remSuppOn: true, remSunday: '18:00', remPm: '07:30', remPn: '13:00', remPe: '21:30', remMm: '07:45', remMe: '22:00', remSpiOn: true },
     tasks: [], events: [], projects: [], invoices: [], days: {}, weeks: {}, months: {},
     habits: GL.HABITS.map(([id, n]) => ({ id, n, on: true })), hlog: {},
     program: JSON.parse(JSON.stringify(GL.PROGRAM)), schedule: { ...GL.SCHEDULE },
@@ -284,6 +284,7 @@ function buildICS() {
   ev('lunch', 'Note ton déjeuner (protéines)', t0, p.remLunch, 5, 'FREQ=DAILY');
   ev('week', 'Tes objectifs de la semaine', mon(add(t0, 7)), '08:00', 10, 'FREQ=WEEKLY;BYDAY=MO');
   ev('month', 'Tes objectifs perso & pro du mois', mk(add(t0, 32)) + '-01', '09:00', 15, 'FREQ=MONTHLY;BYMONTHDAY=1');
+  if (p.remSpiOn !== false) for (const [id, l] of GL.SPI) ev('spi' + id, l, t0, p['rem' + id[0].toUpperCase() + id[1]] || '08:00', 0, 'FREQ=DAILY', 0, 'Un moment pour toi. Ouvre Glow Up OS > Chemin > Prière si tu veux des mots.');
   ev('sunday', 'Ton bilan de la semaine', add(mon(t0), 6), p.remSunday, 15, 'FREQ=WEEKLY;BYDAY=SU');
   const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   for (const [wd, s] of Object.entries(S.schedule)) if (s) {
