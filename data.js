@@ -337,7 +337,7 @@ GL.TRIP_TIPS = [
 
 /* ===== Prière & méditation ===== */
 GL.SPI = [['pm', 'Prière du matin', 'm'], ['pn', 'Prière du midi', 'n'], ['pe', 'Prière du soir', 'e'], ['mm', 'Méditation du matin', 'm'], ['me', 'Méditation du soir', 'e']];
-GL.PRAY_TO = [['Mon Dieu', 'Amen'], ['Seigneur', 'Amen'], ['Allah', 'Amine'], ['Univers', 'Merci, merci, merci'], ['', 'Merci']];
+GL.PRAY_TO = [['Mon Dieu, Univers', 'Amen, merci'], ['Mon Dieu', 'Amen'], ['Seigneur', 'Amen'], ['Allah', 'Amine'], ['Univers', 'Merci, merci, merci'], ['', 'Merci']];
 GL.PRAY_STEPS = [
   ['1. Te poser', 'Assieds-toi, respire trois fois lentement. Dis à qui tu t\'adresses, simplement : « Mon Dieu… », « Univers… », ou juste « Merci d\'être là ».'],
   ['2. Remercier', 'Dis merci pour 3 choses précises d\'aujourd\'hui ou d\'hier. Plus c\'est précis, plus tu le ressens : « Merci pour le rire avec ma sœur », plutôt que « merci pour tout ».'],

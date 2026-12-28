@@ -946,7 +946,7 @@ function spiCard(d) {
   ${GL.SPI.map(([id, l]) => `<div class="row" style="padding:6px 0"><button class="chk ${sp[id] ? 'on' : ''}" data-a="spiTog" data-d="${d}" data-v="${id}" aria-label="${l}"></button><div class="grow">${l}</div></div>`).join('')}
   <button class="btn ghost wide" data-a="goPray" style="margin-top:10px">Quoi dire, comment méditer ›</button>`;
 }
-const prayTo = () => S.profile.prayTo ?? null;
+const prayTo = () => S.profile.prayTo ?? 'Mon Dieu, Univers';
 const prayEnd = () => (GL.PRAY_TO.find(p => p[0] === prayTo()) || ['', 'Amen'])[1];
 function prayText(mom) {
   const to = prayTo(), sal = to ? to + ', ' : '', g = (S.profile.grat || []).filter(Boolean), it = (S.profile.intent || '').trim();
@@ -957,14 +957,14 @@ function prayText(mom) {
     n: `${sal}je m'arrête un instant au milieu de ma journée. Merci pour ce qui s'est déjà bien passé ce matin. Je dépose ici ce qui me pèse. Aide-moi à garder le calme, la patience et la joie cet après-midi. ${prayEnd()}.`,
     e: `${sal}merci pour cette journée, avec ses joies et ses difficultés. ${gl}Aide-moi à me pardonner ce que je n'ai pas fait au mieux, et à pardonner aux autres. Je te confie mes proches et mes projets. ${mf}Je m'endors en paix. ${prayEnd()}.`
   };
-  const s = T_[mom]; return s[0].toUpperCase() + s.slice(1);
+  let s = T_[mom]; if ((to || '').includes(',')) s = s.replace(/je t'ouvre/g, 'je vous ouvre').replace(/Je te /g, 'Je vous ').replace(/je te /g, 'je vous ').replace(/je t'/g, 'je vous '); return s[0].toUpperCase() + s.slice(1);
 }
 function prayView() {
   const d = T(), sp = day(d).spi || {}, wk = Array.from({ length: 7 }, (_, i) => add(d, i - 6)), to = prayTo(), g = S.profile.grat || ['', '', ''];
   const mom = ui.pmom || (new Date().getHours() < 11 ? 'm' : new Date().getHours() < 17 ? 'n' : 'e');
   return `<div class="card">${spiCard(d).replace(/<h2>.*?<\/h2>/, '<h3>Aujourd\'hui</h3>').replace(/<button class="btn ghost wide" data-a="goPray".*?<\/button>/, '')}
     <div class="spi-week">${wk.map(x => { const s = day(x).spi || {}, n = GL.SPI.filter(([id]) => s[id]).length; return `<div><i style="opacity:${n ? .25 + n * .15 : .12}"></i><span>${fD(x, { weekday: 'narrow' })}</span></div>`; }).join('')}</div><p class="mut sm" style="margin:4px 0 0">Tes 7 derniers jours : plus c'est foncé, plus tu as pris de moments pour toi.</p></div>
-  <div class="card"><h3>À qui je m'adresse</h3><div class="chips">${GL.PRAY_TO.map(([p]) => `<button class="chip ${to === p ? 'on' : ''}" data-a="prayTo" data-v="${esc(p)}">${p || 'Sans nom'}</button>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">Choisis ce qui te ressemble. Ça change juste les mots de la prière proposée.</p></div>
+  <div class="card"><h3>À qui je m'adresse</h3><div class="chips">${GL.PRAY_TO.map(([p]) => `<button class="chip ${to === p ? 'on' : ''}" data-a="prayTo" data-v="${esc(p)}">${p === 'Mon Dieu, Univers' ? 'Dieu & l\'Univers' : p || 'Sans nom'}</button>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">Choisis ce qui te ressemble. Ça change juste les mots de la prière proposée.</p></div>
   <form data-f="prayIn" class="card"><h3>Ma prière du moment</h3><p class="mut sm" style="margin:-4px 0 8px">Écris tes mercis et ton souhait : l'app compose une prière que tu peux lire telle quelle ou dire avec tes mots.</p>
     <label>Mes 3 mercis</label>${[0, 1, 2].map(i => `<input name="g${i}" value="${esc(g[i] || '')}" placeholder="${['ma santé', 'ma famille', 'ce nouveau projet'][i]}" style="margin-bottom:6px">`).join('')}
     <label>Ce que je souhaite manifester</label><input name="intent" value="${esc(S.profile.intent || '')}" placeholder="Ex : je voyage sereinement et j'ai tout l'argent nécessaire">
