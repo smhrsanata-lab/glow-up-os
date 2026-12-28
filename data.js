@@ -252,27 +252,37 @@ GL.HAIR = {
     oil: { n: 'Grand soin', s: 'Bain d\'huile, lavage, masque' },
     wash: { n: 'Lavage', s: 'Lavage doux et masque' }
   },
+  /* [nom, détail court, durée, repère] : une seule action par ligne. Le repère garde les cases déjà cochées. */
   steps: {
     silk: [
-      ['Laver 2 fois', 'Shampoing clarifiant puis base Aroma-Zone (ou 2 fois la base si tu n\'as pas le clarifiant). Après-shampoing Kératine AA.', '15 min'],
-      ['Masque', 'Masque Aroma-Zone, 10 à 20 min. Rince à fond.', '20 min'],
-      ['Mizani + démêlage', 'Sur cheveux humides, 4 à 6 sections, des pointes vers la racine.', '20 min'],
-      ['Brushing', 'Petites sections, vitesse 1, mèche tendue. Jusqu\'à 100 % sec.', '1 h'],
-      ['Pause', 'Laisse refroidir. Tu peux aussi lisser le lendemain.', '1 h'],
-      ['Mèche test', '1 ou 2 pschitts de Neatly, laisse sécher. Essaie 170 °C, puis 190 °C si ça ne lisse pas. Mouille la mèche : elle doit refriser.', '10 min'],
-      ['Lisser', 'Neatly section par section, bien sec. Peigne devant le fer, un seul passage. Jamais 210 ni 230 °C.', '45 min'],
-      ['Volume et finition', 'Racines levées sur le dessus. Une goutte d\'huile légère sur les pointes. Pin curls et bonnet satin le soir.', '10 min']
+      ['Shampoing, 2 fois', 'Base Aroma-Zone. Rince.', '10 min', 0],
+      ['Après-shampoing', 'Kératine AA, sur les longueurs. Rince.', '3 min', 'a'],
+      ['Masque', 'Masque Aroma-Zone. Laisse poser.', '15 min', 1],
+      ['Rincer à fond', 'Il ne doit rien rester.', '5 min', 'b'],
+      ['Mizani', 'Sur cheveux humides, partout.', '5 min', 2],
+      ['Démêler', 'Des pointes vers la racine. Fais 4 à 6 sections.', '15 min', 'c'],
+      ['Brushing', 'Vitesse 1, petites mèches bien tendues, jusqu\'à 100 % sec.', '1 h', 3],
+      ['Pause', 'Les cheveux doivent être froids et secs.', '1 h', 4],
+      ['Tester une mèche', 'Neatly, laisse sécher, lisse à 170 °C. Pas assez lisse ? 190 °C. Mouille-la : elle doit refriser.', '10 min', 5],
+      ['Neatly', 'Section par section : 1 ou 2 pschitts, laisse sécher.', '3 min', 'd'],
+      ['Lisser', 'Un seul passage par mèche. Jamais 210 ni 230 °C.', '45 min', 6],
+      ['Huile', 'Une goutte sur les pointes.', '1 min', 7],
+      ['Ce soir', 'Pin curls et bonnet satin.', '10 min', 'e']
     ],
     oil: [
-      ['Bain d\'huile', '2 à 3 c. à soupe d\'olive ou de coco tiède sur longueurs et pointes, 30 min sous bonnet de douche.', '30 min'],
-      ['Laver 2 fois', 'Base Aroma-Zone, puis après-shampoing Kératine AA.', '15 min'],
-      ['Masque', 'Masque Aroma-Zone, puis rince.', '20 min'],
-      ['Coiffer', 'Acticurl, puis une coiffure souple qui ne tire pas.', '20 min']
+      ['Bain d\'huile', 'Olive ou coco tiède, longueurs et pointes, sous bonnet de douche.', '30 min', 0],
+      ['Shampoing, 2 fois', 'Base Aroma-Zone. Rince.', '10 min', 1],
+      ['Après-shampoing', 'Kératine AA, sur les longueurs. Rince.', '3 min', 'a'],
+      ['Masque', 'Masque Aroma-Zone. Laisse poser, puis rince à fond.', '20 min', 2],
+      ['Acticurl', 'Sur cheveux humides.', '5 min', 'b'],
+      ['Coiffer', 'Une coiffure souple qui ne tire pas.', '15 min', 3]
     ],
     wash: [
-      ['Laver', 'Base Aroma-Zone, brosse massante en douceur, puis après-shampoing.', '15 min'],
-      ['Masque', 'Masque Aroma-Zone, puis rince.', '20 min'],
-      ['Coiffer', 'Acticurl, puis une coiffure souple qui ne tire pas.', '20 min']
+      ['Shampoing', 'Base Aroma-Zone, brosse massante en douceur. Rince.', '10 min', 0],
+      ['Après-shampoing', 'Kératine AA, sur les longueurs. Rince.', '3 min', 'a'],
+      ['Masque', 'Masque Aroma-Zone. Laisse poser, puis rince à fond.', '20 min', 1],
+      ['Acticurl', 'Sur cheveux humides.', '5 min', 'b'],
+      ['Coiffer', 'Une coiffure souple qui ne tire pas.', '15 min', 2]
     ]
   },
   grow: [

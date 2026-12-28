@@ -1183,7 +1183,7 @@ const hairStep = (d, i) => !!S.hair['s:' + d + ':' + i];
 /* Le silk press en cours (jusqu'à 11 jours après), sinon le prochain */
 const hairSilk = () => hairEvents(add(T(), -11), add(T(), 140)).find(e => e.t === 'silk')?.d || hairStart();
 function hairSteps(d, t) {
-  return GL.HAIR.steps[t].map(([n, s, m], i) => `<div class="row"><button class="chk ${hairStep(d, i) ? 'on' : ''}" data-a="hairStep" data-d="${d}" data-v="${t}" data-i="${i}" aria-label="Cocher ${esc(n)}"></button><div class="grow"><div class="t ${hairStep(d, i) ? 'done' : ''}">${esc(n)}</div><div class="mut sm">${esc(s)}</div></div><span class="tag">${m}</span></div>`).join('');
+  return GL.HAIR.steps[t].map(([n, s, m, i], x) => `<div class="row"><button class="chk ${hairStep(d, i) ? 'on' : ''}" data-a="hairStep" data-d="${d}" data-v="${t}" data-i="${i}" aria-label="Cocher ${esc(n)}"></button><div class="grow"><div class="t ${hairStep(d, i) ? 'done' : ''}" style="font-size:18px;font-weight:600">${x + 1}. ${esc(n)}</div><div class="sm">${esc(s)}</div></div><span class="tag">${m}</span></div>`).join('');
 }
 function hairView() {
   const list = [['plan', 'Planning'], ['silk', 'Silk press'], ['grow', 'Pousse'], ['prod', 'Produits']];
@@ -1199,7 +1199,7 @@ function hPlan() {
   <div class="card">${ev.length ? ev.map(e => `<div class="row"><button class="chk ${hairDone(e.d) ? 'on' : ''}" data-a="hairDone" data-d="${e.d}" aria-label="Cocher ${H.types[e.t].n}"></button><div class="grow" data-a="hairOpen" data-d="${e.d}" data-v="${e.t}" style="cursor:pointer"><div class="t ${hairDone(e.d) ? 'done' : ''}"><i class="hdot h-${e.t}"></i>${H.types[e.t].n}</div><div class="mut sm">${H.types[e.t].s}</div></div><span class="tag">${fD(e.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>`).join('') : empty('Rien de prévu sur cette période.')}</div>`;
 }
 function hSilk() {
-  const d = hairSilk(), n = GL.HAIR.steps.silk.length, k0 = GL.HAIR.steps.silk.filter((_, i) => hairStep(d, i)).length;
+  const d = hairSilk(), n = GL.HAIR.steps.silk.length, k0 = GL.HAIR.steps.silk.filter(x => hairStep(d, x[3])).length;
   return `<div class="card"><h3>Mon silk press <span class="tag">${dateTag(d)}</span></h3>${bar(k0, n, 'choco')}<p class="mut sm">${k0} / ${n} étapes · environ 4 h avec la pause</p>${hairSteps(d, 'silk')}</div>
   <div class="card"><h3>Changer la date</h3><input type="date" data-c="hairDate" value="${d}" aria-label="Date du silk press"><p class="mut sm">Tout le planning se décale avec.</p></div>`;
 }
@@ -1234,7 +1234,7 @@ Object.assign(A, {
   hairOpen: d => { if (d.v === 'silk' && d.d === hairSilk()) { closeSheet(); return go('body', { bm: 'hair', hair: 'silk' }); } sheet(() => `<h2>${GL.HAIR.types[d.v].n}</h2><p class="mut" data-cap>${fD(d.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>${hairSteps(d.d, d.v)}<div class="acts"><button class="btn" data-a="closeSheet">Fermer</button></div>`); },
   hairStep: d => {
     const key = 's:' + d.d + ':' + d.i; S.hair[key] = S.hair[key] ? 0 : 1;
-    const all = GL.HAIR.steps[d.v].every((_, i) => hairStep(d.d, i));
+    const all = GL.HAIR.steps[d.v].every(x => hairStep(d.d, x[3]));
     if (all && !hairDone(d.d)) toast('C\'est fait. Tes cheveux te disent merci.');
     S.hair['d:' + d.d] = all ? 1 : 0; save('hair'); R();
   },
