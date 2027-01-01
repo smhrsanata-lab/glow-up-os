@@ -933,10 +933,22 @@ F.vis = f => {
   if (file) shrink(file, 1200).then(b => IDB.put('v' + v.id, b)).then(() => { v.img = 'v' + v.id; save('vision'); R(); }).catch(() => toast('Image non enregistrée sur cet appareil'));
 };
 F.gkAns = f => { (S.gk[f.i] = S.gk[f.i] || []).push({ d: T(), t: f.t.trim() }); save('gk'); toast('Merci. C\'est noté dans ton chemin.'); };
-F.import = f => {
-  try { const d = JSON.parse(f.json); if (!d || typeof d !== 'object' || !d.profile) throw 0; const n = Date.now(); for (const m of MODS) if (d[m] !== undefined) { S[m] = d[m]; S.meta.at[m] = n; } S.profile = { ...defaults().profile, ...S.profile }; save(...MODS); toast('Sauvegarde importée'); }
-  catch (e) { toast('Ce texte n\'est pas une sauvegarde Glow Up OS valide.'); return false; }
+const mergeVal = (cur, inc) => {
+  if (Array.isArray(cur) && Array.isArray(inc)) { if (!cur.length) return inc; if (!inc.length) return cur; if (cur.every(x => x && x.id) && inc.every(x => x && x.id)) { const ids = new Set(cur.map(x => x.id)); return cur.concat(inc.filter(x => !ids.has(x.id))); } return cur; }
+  if (cur && inc && typeof cur === 'object' && typeof inc === 'object' && !Array.isArray(cur)) { const o = { ...inc }; for (const k in cur) o[k] = k in inc ? mergeVal(cur[k], inc[k]) : cur[k]; return o; }
+  return cur == null || cur === '' ? inc : cur;
 };
+F.import = f => {
+  try {
+    const d = JSON.parse(f.json); if (!d || typeof d !== 'object' || !d.profile) throw 0;
+    const n = Date.now(), rep = !!f.replace, before = S.trips.length;
+    try { localStorage.setItem(KEY + '.avant-import', JSON.stringify(S)); } catch (e) { }
+    for (const m of MODS) if (d[m] !== undefined && m !== 'meta') { S[m] = rep ? d[m] : mergeVal(S[m], d[m]); S.meta.at[m] = n; }
+    S.profile = { ...defaults().profile, ...S.profile }; save(...MODS);
+    toast(rep ? 'Sauvegarde importée' : `Données ajoutées sans rien effacer${S.trips.length > before ? ` · ${S.trips.length - before} voyage${S.trips.length - before > 1 ? 's' : ''} récupéré${S.trips.length - before > 1 ? 's' : ''}` : ''}`);
+  } catch (e) { toast('Ce texte n\'est pas une sauvegarde Glow Up OS valide.'); return false; }
+};
+
 
 
 /* ===================== VOYAGES ===================== */
@@ -991,6 +1003,14 @@ const tBudF = t => sum(GL.TCATS.map(([c]) => +t.budget[c] || 0));
 const tBud = t => tBudF(t) + tItems(t);
 function tripDays(t) { const n = dd(t.start, t.end) + 1, now = T(); const left = now < t.start ? n : now > t.end ? 0 : dd(now, t.end) + 1; return { n, left, before: now < t.start ? dd(now, t.start) : 0, dayNo: now >= t.start && now <= t.end ? dd(t.start, now) + 1 : 0 }; }
 V.voyage = () => { const t = ui.trip && tripOf(ui.trip); return t ? tripView(t) : tripList(); };
+
+/* Récupérer des voyages depuis les copies de secours gardées sur l'appareil */
+function tripBackups() {
+  const found = [];
+  for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (!/^glowos/.test(key) || key === KEY) continue;
+    try { const d = JSON.parse(localStorage.getItem(key)); if (d && Array.isArray(d.trips)) for (const t of d.trips) if (t && t.id && t.dest && !S.trips.some(x => x.id === t.id) && !found.some(x => x.id === t.id)) found.push(t); } catch (e) { } }
+  return found;
+}
 function tripList() {
   /* Seules les années qui ont des voyages apparaissent. Sans voyage : l'année à venir (dès décembre, on pense à la suivante). */
   const now = new Date(), cy = String(now.getFullYear() + (now.getMonth() === 11 ? 1 : 0));
@@ -1004,6 +1024,7 @@ function tripList() {
     + `<div class="card" style="background:var(--rose)"><span class="sm">Mon année ${ui.vy}</span><div class="grid2" style="margin-top:8px"><div><h2 style="margin:0">${L.length}</h2><span class="sm">voyage${L.length > 1 ? 's' : ''} · ${nb} jour${nb > 1 ? 's' : ''}</span></div><div><h2 style="margin:0">${eur(sp)}</h2><span class="sm">dépensés${bud ? ' sur ' + eur(bud) + ' prévus' : ''}</span></div></div>${bud ? bar(sp, bud) : ''}</div>`
     + payPlanCard()
     + `<button class="btn ghost wide" data-a="goMore" data-v="budget" style="margin-bottom:10px">Voir mon budget & mes enveloppes</button>`
+    + (() => { const bk = tripBackups(); return bk.length ? `<div class="card" style="background:var(--soft)"><h3>${bk.length} voyage${bk.length > 1 ? 's' : ''} retrouvé${bk.length > 1 ? 's' : ''}</h3><p class="sm" style="margin:4px 0 10px">Dans une copie de secours de ton téléphone : ${bk.map(t => esc(t.dest)).join(', ')}.</p><button class="btn sm" data-a="tripRecover">Remettre ${bk.length > 1 ? 'ces voyages' : 'ce voyage'}</button></div>` : ''; })()
     + `<button class="btn wide" data-a="tripNew" style="margin-bottom:14px">+ Nouveau voyage</button>`
     + (L.length ? L.map(t => { const D = tripDays(t), b = tBud(t), s = tSpent(t), past = t.end < T();
       return `<button class="card" data-a="tripOpen" data-id="${t.id}" style="width:100%;text-align:left;border:0;cursor:pointer;${past ? 'opacity:.6' : ''}"><div class="row"><h3 style="margin:0">${esc(t.dest)}</h3><span class="tag" style="margin-left:auto">${past ? 'Terminé' : D.dayNo ? 'Jour ' + D.dayNo + '/' + D.n : 'J-' + D.before}</span></div>
@@ -1277,6 +1298,7 @@ Object.assign(A, {
   tripEdit: d => tripSheet(tripOf(d.id)),
   envNew: () => sheet(`<h2>Nouvelle enveloppe</h2><form data-f="envAdd"><label>Nom</label><input name="n" required placeholder="Ex : Cadeaux, Formation…"><label>Montant par mois (€)</label><input name="amt" type="number" inputmode="decimal" min="0"><p class="mut sm">Les dépenses notées avec ce nom de catégorie y seront comptées.</p><div class="acts"><button class="btn">Ajouter</button></div></form>`),
   useTripSug: d => { S.profile.tripMonth = +d.v; save('profile'); R(); toast('Enveloppe Voyage mise à jour'); },
+  tripRecover: () => { const bk = tripBackups(); S.trips.push(...JSON.parse(JSON.stringify(bk))); save('trips'); R(); toast(bk.length + ' voyage' + (bk.length > 1 ? 's remis' : ' remis') + ' ✓'); },
   ideaNew: d => ideaSheet(tripOf(d.t)), ideaEdit: d => { const t = tripOf(d.t); ideaSheet(t, t.ideas.find(x => x.id === d.id)); },
   ideaSt: d => { tripOf(d.t).ideas.find(x => x.id === d.id).st = d.v; save('trips'); R(); },
   ideaBud: d => { const t = tripOf(d.t), x = t.ideas.find(z => z.id === d.id), kd = { heb: ['logement', 'logement'], act: ['act', 'act'], trans: ['trans', 'transport'] }[x.type] || ['autre', 'autre']; t.tickets = t.tickets || []; t.tickets.push({ id: uid(), kind: kd[0], cat: kd[1], status: 'est', label: x.title, airline: '', flight: t.start, price: x.price, n: 1, first: T(), pay: [{ d: T(), amt: x.price, paid: false }] }); x.inBud = 1; save('trips'); R(); toast('Ajouté en estimation au budget'); },
@@ -1455,7 +1477,7 @@ Object.assign(A, {
   ics: () => downloadText('glow-up-rappels.ics', buildICS(), 'text/calendar'),
   export: () => downloadText('glow-up-os-sauvegarde-' + T() + '.json', JSON.stringify(S), 'application/json'),
   exportCopy: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Sauvegarde copiée. Colle-la dans Notes ou un mail.'); } catch (e) { toast('Copie refusée par l\'appareil. Utilise « Exporter ».'); } },
-  importOpen: () => sheet(`<h2>Importer une sauvegarde</h2><p class="mut">Colle le texte d'une sauvegarde, ou choisis le fichier. Les données actuelles seront remplacées.</p><form data-f="import"><input type="file" accept=".json,application/json" data-c="importFile" aria-label="Fichier"><label for="ij">Texte</label><textarea id="ij" name="json" required></textarea><div class="acts"><button class="btn">Importer</button></div></form>`),
+  importOpen: () => sheet(`<h2>Importer une sauvegarde</h2><p class="mut">Colle le texte d'une sauvegarde, ou choisis le fichier. Par défaut, rien n'est effacé : ce qui manque est ajouté (voyages, tâches, notes…).</p><form data-f="import"><label class="row" style="gap:8px;margin:0 0 10px"><input type="checkbox" name="replace" style="width:auto"> Tout remplacer par cette sauvegarde</label><input type="file" accept=".json,application/json" data-c="importFile" aria-label="Fichier"><label for="ij">Texte</label><textarea id="ij" name="json" required></textarea><div class="acts"><button class="btn">Importer</button></div></form>`),
   resetAsk: () => sheet(`<h2>Tout effacer ?</h2><p>Toutes tes tâches, séances, habitudes et notes seront supprimées, ici et dans ta synchronisation.</p><div class="acts"><button class="btn ghost" data-a="closeSheet">Annuler</button><button class="btn noir" data-a="reset">Oui, tout effacer</button></div>`),
   reset: () => { const keep = S.meta; S = defaults(); S.meta.skip = {}; save(...MODS); closeSheet(); go('today'); toast('Nouveau départ.'); },
   fab: () => sheet(`<h2>Ajouter</h2><div class="grid2" style="margin-top:12px"><button class="card" data-a="organize" style="border:0;margin:0;text-align:left;cursor:pointer;grid-column:1/-1;background:var(--rose)"><h3>Vider ma tête</h3><span class="sm">Écris en vrac, je trie</span></button>${[['newTask', 'Une tâche'], ['newEvent', 'Un rendez-vous'], ['quickIdea', 'Une idée'], ['budNew', 'Une dépense'], ['timeAdd', 'Du temps de travail'], ['focusGo', 'Lancer un focus']].map(([a, l]) => `<button class="card" data-a="${a}" style="border:0;margin:0;text-align:left;cursor:pointer"><h3>${l}</h3></button>`).join('')}</div>`),

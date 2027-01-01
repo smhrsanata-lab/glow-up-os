@@ -305,3 +305,5 @@ async function downloadText(filename, data, mime) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime })); a.download = filename;
   document.body.append(a); a.click(); a.remove();
 }
+
+try { navigator.storage?.persist?.(); } catch (e) { }

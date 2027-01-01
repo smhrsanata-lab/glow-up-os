@@ -16,6 +16,7 @@ const gzip = async (u8, mode) => {
   const st = new Blob([u8]).stream().pipeThrough(mode === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(st).arrayBuffer());
 };
+const UNION_MODS = ['trips'];
 const plainObj = v => v && typeof v === 'object' && !Array.isArray(v);
 
 /* Fusion d'une rubrique modifiée des deux côtés : rien n'est perdu
@@ -135,6 +136,13 @@ const GSYNC = {
     for (const m of MODS) {
       if (m === 'meta') continue;
       const r = rm[m], la = S.meta.at[m] || 0, ra = r ? r.at || 0 : 0, base = seen[m] || 0;
+      /* Voyages : jamais remplacés en bloc, toujours fusionnés (un voyage ne se perd pas) */
+      if (UNION_MODS.includes(m) && r && Array.isArray(r.d) && Array.isArray(S[m]) && (ra !== la || mode === 'pull')) {
+        const u = syncMergeVal(m, S[m], r.d, la, ra), more = u.length > r.d.length;
+        if (u.length !== S[m].length || ra > la) { S[m] = u; changed = true; }
+        S.meta.at[m] = more ? Date.now() : Math.max(la, ra); if (more) upload = true; else seen[m] = S.meta.at[m];
+        continue;
+      }
       if (mode === 'pull') {
         if (r) { S[m] = r.d; S.meta.at[m] = ra; seen[m] = ra; changed = true; } else if (la) upload = true;
         continue;
