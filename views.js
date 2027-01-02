@@ -381,7 +381,7 @@ function liveView() {
 }
 function bProg() {
   const WD = [1, 2, 3, 4, 5, 6, 0];
-  return `${SAFE()}<div class="card"><h3>Ma semaine type</h3><p class="mut sm" style="margin:-4px 0 6px">Rien n'est ajouté à ton agenda tant que tu ne choisis pas tes jours ici. Fais valider tes exercices par ton coach ou ton kiné.</p>${WD.map(wd => `<div class="row"><div class="grow" data-cap>${new Date(2024, 0, wd === 0 ? 7 : wd).toLocaleDateString('fr-FR', { weekday: 'long' })}</div><select style="width:auto" data-c="sched" data-wd="${wd}" aria-label="Séance">${opt([['', 'Repos'], ...Object.entries(S.program).map(([k2, p]) => [k2, p.short])], S.schedule[wd])}</select></div>`).join('')}
+  return `${SAFE()}<div class="card"><h3>Ma semaine type</h3><p class="mut sm" style="margin:-4px 0 6px">Rien n'est ajouté à ton agenda tant que tu ne choisis pas tes jours ici. Fais valider tes exercices par ton coach ou ton kiné.</p><div class="row"><div class="grow">À partir du</div><input type="date" style="width:auto" data-c="schedStart" value="${S.profile.schedStart || nextMonday()}" aria-label="Début du planning"></div>${WD.map(wd => `<div class="row"><div class="grow" data-cap>${new Date(2024, 0, wd === 0 ? 7 : wd).toLocaleDateString('fr-FR', { weekday: 'long' })}</div><select style="width:auto" data-c="sched" data-wd="${wd}" aria-label="Séance">${opt([['', 'Repos'], ...Object.entries(S.program).map(([k2, p]) => [k2, p.short])], S.schedule[wd])}</select></div>`).join('')}
   <p class="mut sm">Conseillé : 2 séances bas du corps, 1 séance haut du corps, des jours de repos entre les deux, Pilates facultatif.</p></div>
   ${Object.entries(S.program).map(([key, p]) => `<div class="card"><h3>${esc(p.name)} <button class="ib" data-a="exNew" data-k="${key}">+</button></h3>
   ${p.ex.map((e, i) => `<div class="row"><button class="chk ${e.ok ? 'on' : ''}" data-a="exVal" data-k="${key}" data-i="${i}" aria-label="Validé par ma kiné"></button><div class="grow" data-a="exEdit" data-k="${key}" data-i="${i}" style="cursor:pointer"><div class="t">${esc(e.n)}</div><div class="mut sm">${e.s} × ${esc(e.r)} · repos ${e.rest} s${e.note ? ' · ' + esc(e.note) : ''}</div></div><button class="ib" data-a="exEdit" data-k="${key}" data-i="${i}" aria-label="Modifier">${IC.dots}</button></div>`).join('')}
@@ -1487,7 +1487,8 @@ function confirmLive() { toast('Une séance est déjà en cours : termine-la ou 
 
 Object.assign(C, {
   flowF: el => { const it = ui.flow?.items[+el.dataset.i]; if (it) it[el.dataset.f] = el.value || null; },
-  sched: el => { S.schedule[el.dataset.wd] = el.value || null; save('schedule'); R(); },
+  sched: el => { if (!S.profile.schedStart) { S.profile.schedStart = nextMonday(); save('profile'); } S.schedule[el.dataset.wd] = el.value || null; save('schedule'); R(); },
+  schedStart: el => { S.profile.schedStart = el.value || ''; save('profile'); R(); },
   setV: el => { const s = S.live.ex[+el.dataset.i].sets[+el.dataset.j]; s[el.dataset.f] = el.value; save('live'); },
   liveF: el => { S.live[el.dataset.f] = el.value; save('live'); },
   exPick: el => { ui.ex = el.value; R(); },

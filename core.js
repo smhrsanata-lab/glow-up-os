@@ -164,7 +164,8 @@ const CATN = { pro: 'Pro', client: 'Client', admin: 'Admin', facture: 'Facture /
 const isWork = t => t.cat !== 'perso';
 const openTasks = () => S.tasks.filter(t => !t.done);
 const lateTasks = () => openTasks().filter(t => t.due && t.due < T() && !t.parent);
-function sessionFor(d) { return S.schedule[P(d).getDay()] || null; }
+function sessionFor(d) { if (S.profile.schedStart && d < S.profile.schedStart) return null; return S.schedule[P(d).getDay()] || null; }
+const nextMonday = () => { let d = add(T(), 1); while (P(d).getDay() !== 1) d = add(d, 1); return d; };
 function doneWorkout(d) { return S.wlog.find(w => w.date === d); }
 function proteinOf(d) { const x = day(d); return sum(Object.values(x.meals || {}).filter(m => m.ate).map(m => recipe(m.r)?.p || +m.p || 0)) + (+x.prot || 0); }
 function habitsOn() { return S.habits.filter(h => h.on); }
