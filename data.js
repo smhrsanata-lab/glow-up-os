@@ -143,7 +143,7 @@ GL.PROGRAM = {
   ] }
 };
 /* Jours : 0 dim, 1 lun … 6 sam */
-GL.SCHEDULE = { 1: 'A', 3: 'B', 5: 'C', 6: 'P' };
+GL.SCHEDULE = {};
 
 GL.HABITS = [
   ['sport', 'Faire du sport'], ['prot', 'Manger assez de protéines'], ['eau', 'Boire de l\'eau'],

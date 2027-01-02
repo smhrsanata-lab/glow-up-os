@@ -48,6 +48,8 @@ function load() {
   return d;
 }
 let S = load();
+/* Pas de séances ajoutées d'office : le planning sport n'existe que si tu as choisi tes jours toi-même */
+if (!S.meta.at.schedule) S.schedule = {};
 let LOCAL_OK = true;
 const dirty = new Set();
 let pushT = null;
